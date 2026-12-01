@@ -1,10 +1,16 @@
 # Harborth's Conjecture for the Complete Tripartite Graph $K_{3,3,n}$
 
-Self-contained, exact-integer verification bundle and standalone LaTeX preprint for **Theorem 1.1** (`paper_k33n.tex`):
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24724222.svg)](https://doi.org/10.5281/zenodo.24724222)
+[![Release v1.0.0](https://img.shields.io/github/v/release/schulzee/harborth-k33n)](https://github.com/schulzee/harborth-k33n/releases/tag/v1.0.0)
+
+Self-contained, exact-integer verification bundle and standalone LaTeX preprint ([`paper_k33n.pdf`](paper_k33n.pdf) / [`paper_k33n.tex`](paper_k33n.tex)) for **Theorem 1.1**:
 
 > **Theorem 1.1 (Conditional on Schaefer–Štefankovič 2026 Theorem 2).**
-> Assuming **only** Schaefer and Štefankovič (2026, `arXiv:2611.21516`) Theorem 2 — namely $\operatorname{iocr}(K_{6,m}) = Z(6,m) = 6\lfloor m/2\rfloor \lfloor (m-1)/2\rfloor$ for all integers $m \ge 1$ — every integer $n \ge 1$ satisfies
-> $$\operatorname{iocr}(K_{3,3,n}) = \operatorname{cr}(K_{3,3,n}) = H(3, 3, n) = 1 + \left\lceil \frac{3n^2}{2} \right\rceil = \begin{cases} 6r^2 + 1 & (n = 2r), \\ 6r^2 + 6r + 3 & (n = 2r + 1). \end{cases}$$
+> Assuming **only** Schaefer and Štefankovič (2026, `arXiv:2611.21516`) Theorem 2 — namely $\mathrm{iocr}(K_{6,m}) = Z(6,m) = 6\lfloor m/2\rfloor \lfloor (m-1)/2\rfloor$ for all integers $m \ge 1$ — every integer $n \ge 1$ satisfies:
+>
+> $$
+> \mathrm{iocr}(K_{3,3,n}) = \mathrm{cr}(K_{3,3,n}) = H(3, 3, n) = 1 + \left\lceil \frac{3n^2}{2} \right\rceil = \begin{cases} 6r^2 + 1 & (n = 2r), \\ 6r^2 + 6r + 3 & (n = 2r + 1). \end{cases}
+> $$
 
 ---
 
@@ -50,8 +56,8 @@ Additional bundle files:
 ## Proof Architecture & Scoped Verification Guarantees
 
 1. **Zero external inputs beyond Schaefer–Štefankovič (2026) Theorem 2:**
-   - **Exact rational geometry + analytic sign-invariance (`verify_k33n_base_lemmas.py`, Proposition 2.1):** Verifies Harborth's 3-ray straight-line drawing `three_line_points((3, 3, n))` in exact `fractions.Fraction` arithmetic for $n = 1,\dots,12$ and checks the non-collinearity intersection points and canonical ray-order templates supporting the analytic all-$n$ upper bound $\operatorname{cr}(K_{3,3,n}) \le H(3, 3, n)$.
-   - **Raw $\mathbb{F}_2$ parity-check + meet-in-the-middle (`verify_k33n_base_lemmas.py`, Lemma 2.2):** Directly certifies odd parity of $K_{3,3}$ ($X_0 \in \{1, 3, \dots, 17\}$), base cases $n = 1, 2$, unrestricted-$X_0$ Lemma Q ($x_1(u) + x_1(v) + x_2(u, v) \ge 6$), and $\operatorname{iocr}(K_{6,3}) = 6$ from raw $\mathbb{F}_2$ Tutte–Wu equations without SAT solvers (and without needing the $524{,}288$-entry BFS table).
+   - **Exact rational geometry + analytic sign-invariance (`verify_k33n_base_lemmas.py`, Proposition 2.1):** Verifies Harborth's 3-ray straight-line drawing `three_line_points((3, 3, n))` in exact `fractions.Fraction` arithmetic for $n = 1,\dots,12$ and checks the non-collinearity intersection points and canonical ray-order templates supporting the analytic all-$n$ upper bound $\mathrm{cr}(K_{3,3,n}) \le H(3, 3, n)$.
+   - **Raw $\mathbb{F}_2$ parity-check + meet-in-the-middle (`verify_k33n_base_lemmas.py`, Lemma 2.2):** Directly certifies odd parity of $K_{3,3}$ ($X_0 \in \{1, 3, \dots, 17\}$), base cases $n = 1, 2$, unrestricted-$X_0$ Lemma Q ($x_1(u) + x_1(v) + x_2(u, v) \ge 6$), and $\mathrm{iocr}(K_{6,3}) = 6$ from raw $\mathbb{F}_2$ Tutte–Wu equations without SAT solvers (and without needing the $524{,}288$-entry BFS table).
 2. **Finite-state copositivity (`verify_k33n_m56.py` and `verify_k33n_m120_alln.py`):** Rebuild the raw $K_{3,3,1}$ (`45 + 9 = 54`) and $K_{3,3,2}$ (`84 + 36 = 120`) parity-check systems and the exact $524{,}288$-syndrome BFS distance table for their finite state sets ($x_1 \le 3$ and $x_1 \le 4$), certifying exact `Fraction` $LDL^T$ (`M56`) and exact integer Bareiss Sylvester's criterion (`M120`).
 3. **Unrestricted-$x_1$ syndrome-reduction closure across all $2^{17} = 131{,}072$ odd-parity core patterns (all 8 main verifiers):** Each of the eight unrestricted-$x_1$ verifiers rebuilds $G$ and $H$ from raw graph definitions, certifies $G H^T = 0 \pmod 2$ and full rank, certifies all 17 zero-on-$X_2$ compatibility checks vanish identically, certifies the $512$-to-$1$ rank-$19$ syndrome map $s_6 : K_{\mathrm{star}} \to \mathbb{F}_2^{19}$ on the $28$-dimensional homogeneous star kernel $K_{\mathrm{star}} = \ker(H_{1,\mathrm{star}})$ with $\ker(s_6) \subseteq \ker(s_7)$, and builds the exact $524{,}288$-syndrome BFS distance table from scratch.
 4. **Zero floating-point proof trust:** Positive definiteness is certified exclusively in arbitrary-precision Python integers (exact-integer Congruence-SDD $G = W M W^T$ strictly diagonally dominant, exact Bareiss Sylvester's criterion) or exact `fractions.Fraction` $LDL^T$ arithmetic. No script contains `assert` statements or writes temporary files.

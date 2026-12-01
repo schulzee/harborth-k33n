@@ -427,7 +427,11 @@ By strong induction, $\iocr(K_{3,3,n}) = \crnum(K_{3,3,n}) = H(3,3,n) = 1 + \lce
 %=============================================================================
 
 \subsection{Zero-dependency verification bundle}
-All computational steps in this paper are packaged in a self-contained directory containing $11$ standalone Python~3 scripts, $10$ certificate files (total payload $21.41\text{ MB}$), a single master runner \texttt{run\_all\_k33n.py}, and a cryptographic manifest \texttt{SHA256SUMS}. The entire verification suite executes from scratch via a single command:
+All computational steps in this paper are archived permanently on Zenodo (\href{https://doi.org/10.5281/zenodo.24724222}{DOI: 10.5281/zenodo.24724222}) and hosted on GitHub at
+\begin{center}
+  \url{https://github.com/schulzee/harborth-k33n}
+\end{center}
+as a self-contained directory containing $11$ standalone Python~3 scripts, $10$ certificate files (total payload $21.41\text{ MB}$), a single master runner \texttt{run\_all\_k33n.py}, and a cryptographic manifest \texttt{SHA256SUMS}. The entire verification suite executes from scratch via a single command:
 \begin{verbatim}
     python3 -O run_all_k33n.py
 \end{verbatim}
