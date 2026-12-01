@@ -1,0 +1,554 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\crnum}{cr}
+\DeclareMathOperator{\iocr}{iocr}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dist}{dist}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{\Large\bfseries The Independent Odd Crossing Number and Harborth's Conjecture for the Complete Tripartite Graph $K_{3,3,n}$}
+\author{AI-Assisted Mathematical Research Preprint\\
+\small (Not yet refereed by a human mathematician; see Section~\ref{sec:verification})}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve Harborth's conjecture for the entire infinite family of complete tripartite graphs $K_{3,3,n}$, in the stronger independent odd crossing number setting, conditionally on a single external input: Theorem~2 of Schaefer and \v{S}tefankovi\v{c} (2026, \texttt{arXiv:2611.21516}), which states that $\iocr(K_{6,m}) = Z(6,m)$ for all $m \ge 1$. Under this sole assumption, we prove that for \emph{every} integer $n \ge 1$,
+\[
+  \iocr(K_{3,3,n}) = \crnum(K_{3,3,n}) = H(3,3,n) = 1 + \left\lceil \frac{3n^2}{2} \right\rceil
+  = \begin{cases} 6r^2 + 1 & (n = 2r), \\ 6r^2 + 6r + 3 & (n = 2r+1). \end{cases}
+\]
+Our proof proceeds by strong induction on $n$ over the raw $\F_2$ Tutte--Wu crossing-parity space without any upper bound on per-vertex star crossings $x_1(c) \in \{0,\dots,36\}$. For each fixed odd-parity $K_{3,3}$ core crossing pattern $X_0$, the valid $K_{3,3,1}$ star states form an affine translate of the $28$-dimensional homogeneous kernel $K_{\mathrm{star}} = \ker(H_{1,\mathrm{star}}) \subset \F_2^{36}$. Using an exact $512$-to-$1$ linear syndrome map $s_6 : K_{\mathrm{star}} \to \F_2^{19}$ satisfying $\ker(s_6) \subseteq \ker(s_7)$ across all $2^{28}$ valid star states, together with exact-integer Congruence-SDD positive-definiteness certificates, Monotone Quad Reduction with quadratic integer-cut sum-of-squares, cross-term borrowing, and universal rank-$2$ cross-term cancellation, we exhaust all $2^{17} = 131{,}072$ odd-parity $K_{3,3}$ core crossing patterns across both the even step $2r-1 \to 2r$ and the odd step $2r \to 2r+1$. Every finite lemma and copositivity certificate is verified from scratch by a self-contained pure-Python standard-library bundle (zero SAT solvers, zero \texttt{numpy}, no third-party packages or custom compiled extensions, zero floating-point proof decisions) executing in a few minutes under \texttt{python3 -O -W error}.
+\end{abstract}
+
+%=============================================================================
+\section{Introduction}
+\label{sec:intro}
+%=============================================================================
+
+\subsection{Harborth's conjecture and the independent odd crossing number}
+The \emph{crossing number} $\crnum(G)$ of a graph $G$ is the minimum number of edge crossings over all drawings of $G$ in the plane. The \emph{independent odd crossing number} $\iocr(G)$ is the minimum, over all drawings of $G$ in the plane, of the number of unordered pairs of vertex-disjoint (independent) edges that cross an odd number of times~\cite{PT,Tut}. Because every independent edge pair that crosses oddly must cross at least once, we always have
+\[
+  \iocr(G) \le \crnum(G).
+\]
+For the complete bipartite graph $K_{m,n}$, Zarankiewicz's classical construction yields the upper bound
+\[
+  Z(m,n) := z(m) z(n), \qquad z(k) := \left\lfloor \frac{k}{2} \right\rfloor \left\lfloor \frac{k-1}{2} \right\rfloor.
+\]
+For the complete tripartite graph $K_{l,m,n}$, Harborth~\cite{Har71} (see also~\cite{GHLPRY,CHN}) constructed straight-line drawings placing the three vertex parts along three rays through the origin, obtaining the upper bound $\crnum(K_{l,m,n}) \le H(l,m,n)$ (often denoted $A(l,m,n)$), where for $K_{3,3,n}$ the conjectured exact value simplifies to
+\[
+  H(3,3,n) = 1 + \left\lceil \frac{3n^2}{2} \right\rceil
+  = 6\left\lfloor \frac{n}{2} \right\rfloor \left\lfloor \frac{n+1}{2} \right\rfloor + 1 + 2(n \bmod 2)
+  = \begin{cases} 6r^2 + 1 & (n = 2r), \\ 6r^2 + 6r + 3 & (n = 2r+1). \end{cases}
+\]
+Harborth's conjecture asserts that $\crnum(K_{l,m,n}) = H(l,m,n)$ for all positive integers $l, m, n$.
+
+\subsection{Prior work}
+Foundational parity theorems for complete multipartite drawings go back to Kleitman~\cite{Kle} and Harborth~\cite{Har76}, alongside Tutte's algebraic framework for crossing parity~\cite{Tut}. For small fixed parts, Asano~\cite{Asa} determined $\crnum(K_{1,3,n})$ and $\crnum(K_{2,3,n})$ for all $n \ge 1$ (which by permutation covers $K_{3,3,1}$ and $K_{3,3,2}$). For $K_{3,3,n}$ itself:
+\begin{itemize}
+  \item As summarized in the secondary reviews \texttt{Zbl 1060.05026} and~\cite{Sch} (the primary 2004 text was not directly inspected here), Ho~\cite{Ho04} formulated a conditional reduction for $\crnum(K_{3,3,n})$ relying on Zarankiewicz's conjecture for $K_{7,n}$ together with exact finite tripartite equalities for small~$n$ (reported in \texttt{Zbl 1060.05026} as $n \le 20$).
+  \item Gethner, Hogben, Lidick\'y, Pfender, Ruiz, and Young~\cite{GHLPRY} studied general tripartite and balanced multipartite crossing numbers and established asymptotic bounds via two-type counting and flag algebras; see also the surveys of Clancy, Haythorpe, and Newcombe~\cite{CHN} and Schaefer~\cite{Sch}.
+  \item Ouyang~\cite{Ouy25} (exact value $\crnum(K_{3,3,3}) = 15$ from the abstract and \texttt{Zbl 1562.05263}; ordinary all-$n$ lower bound $\crnum(K_{3,3,n}) \ge Z(6,n) + 2n + 1$ as attributed in~\cite[p.~48]{Sch}; paywalled full text not directly inspected) advanced the ordinary crossing number bounds for $K_{3,3,n}$.
+  \item Copositive and semidefinite optimization over local crossing-type matrices has strong precedent in the bipartite crossing-number literature (see, e.g.,~\cite{BipSDP}).
+  \item Most recently, Schaefer and \v{S}tefankovi\v{c}~\cite{SS} (preprint, November 2026) announced a proof of Zarankiewicz's conjecture in the independent odd crossing setting: $\iocr(K_{m,n}) = \crnum(K_{m,n}) = Z(m,n)$ for all $m, n \ge 1$ (\cite[Theorem~2]{SS}), and asked in Section~10 about extending these methods to complete multipartite graphs.
+\end{itemize}
+To the best of our knowledge, no proof of $\crnum(K_{3,3,n}) = H(3,3,n)$ or $\iocr(K_{3,3,n}) = H(3,3,n)$ for all $n \ge 1$ has appeared in the literature.
+
+\subsection{Main result}
+\begin{theorem}[Master Theorem]
+\label{thm:master}
+Assume Theorem~2 of Schaefer and \v{S}tefankovi\v{c}~\cite{SS} for part size~$6$, namely
+\begin{equation}
+  \label{eq:ss-input}
+  \iocr(K_{6,m}) = Z(6,m) = 6\left\lfloor \frac{m}{2} \right\rfloor \left\lfloor \frac{m-1}{2} \right\rfloor
+  \qquad \mbox{\normalfont for every integer } m \ge 1.
+\end{equation}
+Then for \emph{every} integer $n \ge 1$ (both even and odd),
+\[
+  \iocr(K_{3,3,n}) = \crnum(K_{3,3,n}) = H(3,3,n) = 1 + \left\lceil \frac{3n^2}{2} \right\rceil.
+\]
+\end{theorem}
+
+\begin{remark}[Scope and dependencies]
+Equation~\eqref{eq:ss-input} is the \emph{sole} external unproven/preprint input to Theorem~\ref{thm:master}. Every other ingredient---including the straight-line upper construction for all $n \ge 1$, the odd-parity invariance of $K_{3,3}$, the base cases $n \in \{1,2\}$, the unrestricted-$X_0$ pair inequality (Lemma~Q), $\iocr(K_{6,3}) = 6$, the pair-positivity reduction, and all finite-state copositivity and syndrome-reduction certificates across all $2^{17} = 131{,}072$ odd-parity $K_{3,3}$ crossing patterns---is proved directly in this paper and independently checked by exact integer and rational arithmetic in our standalone pure-Python verification bundle (Section~\ref{sec:verification}). We also note that Ouyang and Huang~\cite{OH14} study the crossing number of the Cartesian product $K_{3,3} \mathbin{\square} S_n$ in terms of $\crnum(K_{3,3,n})$ (primary Chinese full text not independently verified here).
+\end{remark}
+
+%=============================================================================
+\section{Preliminaries}
+\label{sec:prelim}
+%=============================================================================
+
+\subsection{Drawing decomposition and the raw \texorpdfstring{$\F_2$}{F2} Tutte--Wu parity space}
+Let $K_{3,3,n}$ have tripartition $V = A \sqcup B \sqcup C$ with $A = \{0,1,2\}$, $B = \{3,4,5\}$, and $C = \{6,\dots,5+n\}$. Given any drawing $D$ of $K_{3,3,n}$ in the plane, let $y_D \in \F_2^{P}$ denote its independent-edge crossing-parity vector indexed by the set of unordered pairs of vertex-disjoint edges of $K_{3,3,n}$, where $y_D(\{e,f\}) = 1$ if $e$ and $f$ cross an odd number of times and $0$ otherwise. Thus $\iocr(D) = \|y_D\|_1$ (Hamming weight).
+
+Partition the independent edge pairs of $K_{3,3,n}$ according to how many endpoints lie in $C$:
+\begin{itemize}
+  \item $X_0 = \iocr_D(A,B)$ counts oddly crossing independent edge pairs with both edges inside $K_{A,B} \cong K_{3,3}$ ($18$ pairs total).
+  \item For each $c \in C$, $x_1(c)$ counts oddly crossing independent edge pairs where one edge lies in $K_{A,B}$ and the other is incident to $c$ ($36$ pairs per $c \in C$); set $X_1 := \sum_{c \in C} x_1(c)$.
+  \item For each unordered pair $\{u,v\} \subset C$, $x_2(u,v)$ counts oddly crossing independent edge pairs where one edge is incident to $u$ and the other to $v$ ($30$ pairs per $\{u,v\} \subset C$); set $X_2 := \sum_{\{u,v\} \subset C} x_2(u,v) = \iocr_D(K_{A \cup B, C})$ and $d_2(c) := \sum_{u \in C \setminus \{c\}} x_2(c,u)$.
+\end{itemize}
+Then $\iocr(D) = X_0 + X_1 + X_2$, and deleting $c \in C$ removes exactly $x_1(c) + d_2(c)$ independent odd crossings.
+
+By Tutte's characterization of crossing parity~\cite{Tut} (finger-move gauge invariance), for any finite graph $G = (V,E)$ with $P$ independent edge pairs and any fixed reference drawing $D_0$ with parity vector $r_0 \in \F_2^P$, the crossing-parity vector $y_D$ of \emph{every} drawing $D$ of $G$ lies in the affine subspace
+\[
+  \mathcal{A}(G) := r_0 + \operatorname{rowspan}_{\F_2}(G_{\mathrm{gauge}}) = \{ y \in \F_2^P : H y = H r_0 \},
+\]
+where each elementary gauge move $(e, v)$ ($e \in E$, $v \in V \setminus e$) flips the parity of all pairs $\{e, f\}$ with $v \in f$ and $e \cap f = \emptyset$, and $H$ is a full-rank parity-check matrix for $\operatorname{rowspan}_{\F_2}(G_{\mathrm{gauge}})^\perp$. Consequently, any lower bound proved over the affine space $\mathcal{A}(G)$ holds unconditionally for $\iocr(G)$ over all drawings of $G$ (not merely good or simple drawings).
+
+\subsection{Exact Harborth 3-ray straight-line upper bound}
+\begin{proposition}[Harborth straight-line upper bound for all $n \ge 1$]
+\label{prop:upper}
+For every integer $n \ge 1$, $\iocr(K_{3,3,n}) \le \crnum(K_{3,3,n}) \le H(3,3,n) = 1 + \lceil 3n^2/2 \rceil$.
+\end{proposition}
+
+\begin{proof}
+Place the vertices of $K_{3,3,n}$ in $\R^2$ along the three lines $y=0$, $x=0$, and $y=x$ (the \texttt{three\_line\_points} placement):
+\begin{align*}
+  A &= A^+ \sqcup A^- = \bigl\{(1/3,0),\,(2/3,0)\bigr\} \sqcup \bigl\{(-3,0)\bigr\},\\
+  B &= B^+ \sqcup B^- = \bigl\{(0,1/3),\,(0,2/3)\bigr\} \sqcup \bigl\{(0,-3)\bigr\},\\
+  C &= C^+ \sqcup C^- = \Bigl\{\bigl(-k/(a+1),\,-k/(a+1)\bigr) : 1 \le k \le a\Bigr\}
+      \sqcup \Bigl\{(3+j,\,3+j) : 0 \le j \le b-1\Bigr\},
+\end{align*}
+where $a = \lceil n/2 \rceil$ and $b = \lfloor n/2 \rfloor$, and draw every edge as a straight line segment.
+
+First, no vertex lies on any non-incident edge: any line through $(x,0) \in A$ and $(0,y) \in B$ meets the line $y=x$ at $(t^*, t^*)$ with $t^*(x,y) = xy/(x+y)$. Evaluating all nine pairs $(x,y) \in \{1/3,2/3,-3\}^2$ gives
+\[
+  t^*(x,y) \in \left\{-\frac{3}{2},\,\frac{1}{6},\,\frac{2}{9},\,\frac{1}{3},\,\frac{3}{8},\,\frac{6}{7}\right\},
+\]
+which is strictly disjoint from $(-1,0) \cup [3,\infty)$. Since $C^+ \subset \{(t,t) : t \in (-1,0)\}$ and $C^- \subset \{(t,t) : t \ge 3\}$, no triple of vertices from distinct parts is collinear, and all crossings between independent straight-line edges are transverse (any coincidence of three or more edges at a point, if it occurred, could be removed by an infinitesimal vertex perturbation without increasing the crossing count).
+
+Second, because no $t^*(x,y)$ lies in $[-1,0]$ or $[3,\infty)$ and the origin $(0,0)$ lies outside $(-1,0) \cup [3,\infty)$, every orientation determinant involving $A, B$ and one or two points of $C$ depends solely on half-ray membership ($C^+$ vs.\ $C^-$) and relative order along a half-ray. Direct evaluation of the finite set of ray-order templates (certified in exact rational arithmetic in \texttt{verify\_k33n\_base\_lemmas.py}, which also checks the full geometric drawing directly for $n = 1,\dots,12$) yields the exact crossing counts by edge-type pair:
+\begin{itemize}
+  \item $AB \times AB$: $1$;
+  \item $AB \times AC$: $1$ per $c \in C^+$ and $2$ per $c \in C^-$, total $a + 2b$;
+  \item $AB \times BC$: symmetrically $a + 2b$;
+  \item $AC \times AC$ and $BC \times BC$: $1$ per pair inside $C^+$ or inside $C^-$ and $0$ across $C^+ \times C^-$, total $\binom{a}{2} + \binom{b}{2} = z(n)$ each;
+  \item $AC \times BC$: $4$ per pair inside $C^+$ or inside $C^-$ and $0$ across $C^+ \times C^-$, total $4z(n)$.
+\end{itemize}
+Summing all six types gives
+\[
+  1 + 2a + 4b + 6\left(\binom{a}{2} + \binom{b}{2}\right)
+  = 1 + 2a + 4b + 3a(a-1) + 3b(b-1)
+  = \begin{cases} 6r^2 + 1 & (a=b=r), \\ 6r^2 + 6r + 3 & (a=r+1,\,b=r), \end{cases}
+\]
+which equals $H(3,3,n) = 1 + \lceil 3n^2/2 \rceil$ for every $n \ge 1$.
+\end{proof}
+
+\subsection{Base cases, Lemma~Q, and Pair-Positivity Reduction}
+\begin{lemma}[Raw $\F_2$ base lemmas; certified zero-SAT in \texttt{verify\_k33n\_base\_lemmas.py}]
+\label{lem:base}
+The following hold unconditionally over the raw $\F_2$ Tutte--Wu affine parity spaces (with unrestricted $X_0$ and no symmetry assumptions):
+\begin{enumerate}
+  \item \textup{\textbf{Odd parity of $K_{3,3}$:}} For every drawing of $K_{3,3,n}$, $X_0 \equiv 1 \pmod 2$, so $X_0 \in \{1,3,\dots,17\}$ and in particular $X_0 \ge 1$.
+  \item \textup{\textbf{Base case $n=1$:}} $\iocr(K_{3,3,1}) = 3 = H(3,3,1)$.
+  \item \textup{\textbf{Lemma~Q and Base case $n=2$:}} For every drawing of $K_{3,3,2}$ (arbitrary $X_0$),
+  \[
+    x_1(u) + x_1(v) + x_2(u,v) \ge 6.
+  \]
+  In particular, $x_2(u,v) = 0 \implies x_1(u) + x_1(v) \ge 6$, and combining with $X_0 \ge 1$ gives $\iocr(K_{3,3,2}) = 7 = H(3,3,2)$.
+  \item \textup{\textbf{Lemma~L1:}} $\iocr(K_{6,3}) = 6$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Each item is certified directly in exact $\F_2$ linear algebra (no SAT solver) by the base verifier \texttt{verify\_k33n\_base\_lemmas.py}:
+\begin{enumerate}
+  \item For $K_{3,3}$, $P = 18$, $\rk(G) = 17$, and the unique nonzero parity-check vector $h \in \F_2^{18}$ is the all-ones vector with $\langle h, r_0 \rangle = 1 \pmod 2$.
+  \item For $K_{3,3,1}$, $P = 54$, $\rk(G) = 45$, $\rk(H_1) = 9$. Exhaustive check of all $\binom{54}{0} + \binom{54}{1} + \binom{54}{2} = 1{,}486$ vectors of weight $\le 2$ finds $0$ solutions to $H_1 y = H_1 r_0$; Proposition~\ref{prop:upper} supplies a weight-$3$ witness.
+  \item For $K_{3,3,2}$, $P = 120$, $\rk(G) = 84$, $\rk(H_2) = 36$. Performing $\F_2$ row reduction on the $18$ columns of $X_0$ (rank $18$) produces an $18$-row $X_0$-free parity-check matrix $H_{12}$ supported solely on the $102$ columns of $X_1 \cup X_2$. Exact meet-in-the-middle (splitting any subset of size $\le 5$ into disjoint left weight $\le 2$ and right weight $\le 3$: $5{,}254$ left syndromes vs.\ $176{,}954$ right queries) certifies $0$ solutions to $H_{12} y_{12} = H_{12} r_0$ of weight $\le 5$. Thus $X_1 + X_2 \ge 6$ for every drawing of $K_{3,3,2}$, and $X_0 \ge 1$ yields $\iocr(K_{3,3,2}) \ge 7$ (matched by Proposition~\ref{prop:upper}).
+  \item For $K_{6,3}$, $P = 90$, $\rk(G) = 80$, $\rk(H) = 10$. Exact meet-in-the-middle ($4{,}096$ left syndromes of weight $\le 2$ vs.\ $121{,}576$ right queries of weight $\le 3$) certifies $0$ solutions of weight $\le 5$, while $r_0$ has weight $6$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Pair-Positivity Reduction]
+\label{lem:pairpos}
+Let $n \ge 3$ and assume $\iocr(K_{3,3,n-2}) \ge H(3,3,n-2)$. If $D$ is any drawing of $K_{3,3,n}$ satisfying $\iocr(D) < H(3,3,n)$, then $x_2(u,v) \ge 1$ for every unordered pair $\{u,v\} \subset C$.
+\end{lemma}
+
+\begin{proof}
+Observe that $H(3,3,n) - H(3,3,n-2) = 6n - 6$ for every $n \ge 3$. Suppose for contradiction that some pair $\{u,v\} \subset C$ has $x_2(u,v) = 0$. By Lemma~\ref{lem:base}(3), $x_1(u) + x_1(v) \ge 6$. For each of the $n-2$ vertices $w \in C \setminus \{u,v\}$, applying Lemma~\ref{lem:base}(4) to the $K_{6,3}$ subgraph on $(A \cup B, \{u,v,w\})$ yields
+\[
+  x_2(u,w) + x_2(v,w) = X_2(\{u,v,w\}) - x_2(u,v) \ge 6 - 0 = 6.
+\]
+Deleting $\{u,v\}$ from $D$ therefore removes at least $6 + 6(n-2) = 6n - 6$ independent odd crossings, giving $\iocr(D) \ge \iocr(K_{3,3,n-2}) + (6n - 6) \ge H(3,3,n-2) + (6n - 6) = H(3,3,n)$, contradicting $\iocr(D) < H(3,3,n)$.
+\end{proof}
+
+%=============================================================================
+\section{Unrestricted-Star Copositivity and Syndrome-Reduction Architecture}
+\label{sec:arch}
+%=============================================================================
+
+\subsection{The 512-to-1 syndrome map and exact pair-distance oracle}
+\label{sec:syndrome}
+Fix any odd-weight core crossing pattern $X_0 \subset \binom{18}{\mathrm{odd}}$ on $K_{A,B} = K_{3,3}$. Up to the $72$-element automorphism group $\Aut(K_{3,3}) \cong (S_3 \times S_3) \rtimes C_2$, the $2^{17} = 131{,}072$ odd-weight subsets partition into exactly $2{,}060$ orbits:
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Weight $W = |X_0|$ & $1$ & $3$ & $5$ & $7,9,11,13,15,17$ & Total \\
+\midrule
+Patterns $\binom{18}{W}$ & $18$ & $816$ & $8{,}568$ & $121{,}670$ & $131{,}072$ \\
+$\Aut(K_{3,3})$-orbits & $1$ & $19$ & $144$ & $1{,}896$ & $2{,}060$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For a fixed odd-parity core pattern $X_0 \in \F_2^{18}$:
+\begin{itemize}
+  \item In $K_{3,3,1}$, the full parity-check matrix $H_1 \in \F_2^{9 \times 54}$ has rank $9$ ($\rk(G_1) = 45$, so $\dim \ker(H_1) = 45$ on all $54$ coordinates). Performing $\F_2$ row reduction on the $36$ star coordinates $X_1$ splits $H_1$ into an $8 \times 36$ star parity-check block $H_{1,\mathrm{star}}$ (rank $8$) plus $1$ row supported solely on the $18$ core coordinates $X_0$ (the $K_{3,3}$ odd-parity check). Letting
+  \[
+    K_{\mathrm{star}} := \ker(H_{1,\mathrm{star}}) \subset \F_2^{36} \qquad (\dim_{\F_2} K_{\mathrm{star}} = 36 - 8 = 28),
+  \]
+  the set of valid $K_{3,3,1}$ star states $x \in \F_2^{36}$ compatible with a fixed odd-parity $X_0$ is a single affine coset $x_0(X_0) + K_{\mathrm{star}}$ of size $2^{28}$.
+  \item In $K_{3,3,2}$ ($P_2 = 120$, $\rk(G_2) = 84$, $\rk(H_2) = 36$), row-reducing $H_2$ on the $30$ columns of $X_2$ yields $19$ syndrome rows plus $17$ zero-on-$X_2$ compatibility rows. Direct $\F_2$ linear algebra on a basis of the $28$-dimensional homogeneous kernel $K_{\mathrm{star}}$ (together with the affine basepoint $x_0(X_0)$) certifies in all eight unrestricted-$x_1$ verifiers that:
+  \begin{enumerate}
+    \item all $17$ compatibility checks vanish identically on every pair of valid $K_{3,3,1}$ star states $(x, x') \in (x_0(X_0) + K_{\mathrm{star}})^2$;
+    \item the $19$-bit linear syndrome map $s_6 : K_{\mathrm{star}} \to \F_2^{19}$ induced by the top $19$ rows of $H_{2,\mathrm{rref}}$ on star vertex~$6$ has full rank $19$ (hence is a $512$-to-$1$ surjection onto $\F_2^{19}$ on $K_{\mathrm{star}}$ and on every affine coset $x_0(X_0) + K_{\mathrm{star}}$);
+    \item $\rk(s_7) = \rk(s_6, s_7) = 19$ on $K_{\mathrm{star}}$, so $\ker(s_6) \subseteq \ker(s_7)$ and $s_6(x)$ \emph{uniquely determines} $s_7(x)$ via a single exact affine bijection across all $2^{28}$ valid star states $x \in x_0(X_0) + K_{\mathrm{star}}$.
+  \end{enumerate}
+\end{itemize}
+Therefore, for any two vertices $u, v \in C$ with star states $x(u), x(v) \in \F_2^{36}$, the minimum possible $x_2(u,v)$ over all valid $K_{3,3,2}$ parity vectors equals
+\[
+  x_2(u,v) \ge \dist\!\bigl(s_6(u) \oplus s_7(s_6(v)) \oplus s_{\mathrm{base}}(X_0)\bigr),
+\]
+where $\dist : \F_2^{19} \to \Z_{\ge 0}$ is the exact shortest-path table in the Cayley graph on $\F_2^{19}$ generated by the $30$ columns of $X_2$, computed once by breadth-first search over all $524{,}288$ vertices.
+
+This single linear-algebraic observation collapses the $2^{28}$ star states (including arbitrary $x_1(c) \in \{0,\dots,36\}$ with no upper bound) to exactly $524{,}288$ syndromes, and makes exact minimum-weight queries $\mathrm{exact\_min\_x_1}(s_6)$ over any $512$-element $\F_2$-coset $s_6^{-1}(\sigma)$ instantaneous!
+
+\subsection{Exact-integer SPD, kernel-bearing PSD, and Congruence-SDD certification}
+\label{sec:spd}
+Throughout our proofs we establish matrix inequalities of the form
+\[
+  \mathrm{DEN} \cdot A = P_{\mathrm{int}} + N_{\mathrm{int}}, \qquad P_{\mathrm{int}} \succeq 0, \qquad N_{\mathrm{int}} \ge 0 \text{ (entrywise)},
+\]
+where $A$ is a rational symmetric matrix and $\mathrm{DEN} \in \Z_{>0}$. Zero floating-point trust enters any proof step:
+\begin{enumerate}
+  \item \textbf{Exact-integer Congruence-SDD:} To prove a symmetric integer matrix $M \in \Z^{m \times m}$ is strictly positive definite ($M \succ 0$), an untrusted floating-point Cholesky routine proposes an exact lower-triangular integer matrix $W \in \Z^{m \times m}$. The verifier forms $G = W M W^T$ in exact arbitrary-precision Python integers and checks strict diagonal dominance:
+  \[
+    G_{ii} > \sum_{j \ne i} |G_{ij}| \qquad \text{for all } i = 0,\dots,m-1.
+  \]
+  By the elementary identity $x^T G x = \sum_i \bigl(G_{ii} - \sum_{j \ne i} |G_{ij}|\bigr) x_i^2 + \sum_{i < j} |G_{ij}| (x_i + \operatorname{sgn}(G_{ij}) x_j)^2 > 0$ for all $x \ne 0$, $G$ is strictly positive definite, forcing $W$ invertible and $M \succ 0$.
+  \item \textbf{Kernel-bearing PSD:} When $M$ has a known exact-integer nullspace spanned by columns of $K^T$ (such as the disjoint $4$-element Harborth quads $Q_m$ at $X_0 = 1$, where $K[:, R] = I_k$ on a set of $k$ pivot coordinates $R$ with complement $F$), the verifier checks $M K^T = 0$ identically in $\Z$ and certifies $M[F, F] \succ 0$ via Congruence-SDD or exact Bareiss Sylvester's criterion; subtracting pivot multiples maps any $z$ to $\tilde{z}$ supported on $F$ with $z^T M z = \tilde{z}_F^T M[F, F] \tilde{z}_F \ge 0$.
+  \item \textbf{Exact rational $LDL^T$ and Bareiss Sylvester's criterion:} For smaller matrices (\texttt{M56} and \texttt{M120}), exact \texttt{fractions.Fraction} $LDL^T$ pivots or exact integer Bareiss leading principal minors directly certify $M \succ 0$.
+\end{enumerate}
+
+\subsection{Core/outside splitting and dual dominance over all 524,288 syndromes}
+\label{sec:split}
+For a fixed orbit representative $X_0$, choose a finite set of core syndromes $\mathcal{S}_{\mathrm{core}} \subseteq \F_2^{19}$ (containing all syndromes realizable at weight $x_1 \le 3$, $x_1 \le 4$, or $x_1 \le 5$, plus at most a handful of explicitly coset-verified syndromes $\mathcal{S}_{\mathrm{extra}}$). Lossless row deduplication of the clipped core pair-distance matrix $M_{1,\mathrm{clip}}$ (with off-diagonal $\max(1, \dist)$ and diagonal clipped to $6$ after certifying $\dist \ge 6$ on every core syndrome) produces a symmetric $U \times U$ integer matrix $M_u$ with verified deficit upper bound $d_u = 3 - \min x_1(u)$ on every class $u \in \{0,\dots,U-1\}$.
+
+Given any hypothetical counterexample drawing $D$ of $K_{3,3,n}$ with pair positivity $x_2(u,v) \ge 1$ (Lemma~\ref{lem:pairpos}), partition $C = C_K \sqcup C_D$ according to $s_6(c) \in \mathcal{S}_{\mathrm{core}}$ versus $s_6(c) \notin \mathcal{S}_{\mathrm{core}}$, setting $t := |C_D| \ge 0$ and $n' := |C_K| = n - t$. Every $c \in C_D$ necessarily has $x_1(c) \ge \mathrm{exact\_min\_x_1}(s_6(c)) \ge 4$ (or $\ge 5$, or $\ge 6$ depending on the core cutoff). Mapping each $c \in C_K$ to its class $u(c) \in \{0,\dots,U-1\}$ (or any row sharing $s_6(c)$ if $c$ is a higher-weight coset member) defines the lumped multiplicity vector $y \in \Z_{\ge 0}^U$ ($\one^T y = n'$). Writing $\Delta := 3n - X_1$ and $S_D := \sum_{c \in C_D}(x_1(c) - 3)$, we immediately obtain the three universal inequalities:
+\begin{align*}
+  \text{(I1)} &\quad y^T (M_u - 3J) y \le 2 X_2(C_K) - \bigl(3(n')^2 - 6n'\bigr), \\
+  \text{(I2)} &\quad v^T y \ge d^T y \ge \sum_{c \in C_K} (3 - x_1(c)) = \Delta + S_D \qquad (\text{for any } v \ge d), \\
+  \text{(I3)} &\quad x_2(c^*, c) \ge \max\bigl(1, \dist(s_6(c^*) \oplus s_7(u(c)) \oplus s_{\mathrm{base}})\bigr) =: 3 - a(c^*)_{u(c)} \quad (c^* \in C_D,\; c \in C_K).
+\end{align*}
+Crucially, every outside syndrome $\sigma \notin \mathcal{S}_{\mathrm{core}}$ is handled exhaustively (modulo the explicitly verified stabilizer $\Stab(X_0) \le \Aut(K_{3,3})$) by a hierarchy of exact-integer checks:
+\begin{enumerate}
+  \item \emph{Rule~0:} $\dist(\sigma \oplus s_7(u) \oplus s_{\mathrm{base}}) \ge 3$ for all $u$, so $a(\sigma) \le 0$ entrywise (eliminating roughly $76\%$--$92\%$ of all outside syndromes immediately);
+  \item \emph{Norm pre-filter / diagonal $P$:} when $P \succ c I$ (or $P$ is diagonal), $\|a_+(\sigma)\|_2^2 / c$ (or $\sum_{a_u > 0} a_u^2 / P_{uu}$) immediately bounds the quadratic form;
+  \item \emph{Sparse integer Cauchy--Schwarz cover:} a sparse rational vector $z_k$ satisfying $P z_k \ge a(\sigma)$ entrywise and $z_k^T P z_k \le \Lambda_k$ certifies $\max(0, a(\sigma)^T y)^2 \le \Lambda_k (y^T P y)$ for all $y \in \R_{\ge 0}^U$ (indeed, whenever $a(\sigma)^T y \ge 0$, nonnegativity of $y$ gives $0 \le a(\sigma)^T y \le z_k^T P y$, and Cauchy--Schwarz for $P \succeq 0$ gives $(a(\sigma)^T y)^2 \le (z_k^T P y)^2 \le (z_k^T P z_k)(y^T P y) \le \Lambda_k (y^T P y)$).
+  \item \emph{Dedicated bordered Schur-complement certificates:} for the few tightest syndromes, an exact-integer SPD (or kernel-bearing PSD) certificate with $\Lambda > 0$ on the $(U+1) \times (U+1)$ bordered matrix $\begin{pmatrix} P & w \\ w^T & \Lambda \end{pmatrix}$ with $w \ge a(\sigma)$ directly certifies $y^T (M_u - 3J) y \ge \alpha_1 (v^T y)^2 + \max(0, a(\sigma)^T y)^2 / \Lambda$ for all $y \in \R_{\ge 0}^U$ (since Schur complementation with $\Lambda > 0$ gives $y^T P y \ge (w^T y)^2 / \Lambda$, and $0 \le a(\sigma)^T y \le w^T y$ whenever $a(\sigma)^T y \ge 0$). In every application below, the selected outside vertex $c^* \in C_D$ arises from the positive-deficit branch $a(c^*)^T y > 0$, supplying the needed nonnegativity.
+\end{enumerate}
+
+\subsection{Four specialized mechanisms closing every obstruction}
+\label{sec:mechanisms}
+Four targeted algebraic mechanisms resolve the tight regimes where homogeneous copositivity alone has zero or negative margin. For $X_0 = 1$, pinned without loss of generality by $\Aut(K_{3,3})$ transitivity to $((1,4),(2,5))$ on $A = \{0,1,2\}$, $B = \{3,4,5\}$ with star vertex $6$, we partition the valid $K_{3,3,1}$ star states $S \subset x_0(\mathrm{pin}) + K_{\mathrm{star}}$ by their weight $w = \|S\|_1$ and two $\F_2$ parity tags $(t_A(S), t_B(S)) \in \{0,1\}^2$:
+\begin{align*}
+  t_A(S) &:= 1 \oplus \Bigl|\bigl\{\{(a,3),(a',6)\} \in S : a, a' \in \{0,1,2\},\; a \ne a'\bigr\}\Bigr| \bmod 2,\\
+  t_B(S) &:= 1 \oplus \Bigl|\bigl\{\{(0,b),(b',6)\} \in S : b, b' \in \{3,4,5\},\; b \ne b'\bigr\}\Bigr| \bmod 2.
+\end{align*}
+Setting $S_{w, t_A t_B} := \{S : \|S\|_1 = w,\; (t_A(S), t_B(S)) = (t_A, t_B)\}$, exhaustive $\F_2$ enumeration certifies that $w \in \{0,1\}$ is empty, while at $w \le 5$ the nonempty classes are $S_2 := S_{2,00}$ ($8$ states), $S_{3,01}$ ($24$), $S_{3,10}$ ($24$), $S_{4,11}$ ($96$), $S_{4,00}$ ($192$), and $S_5 := S_{5,01} \cup S_{5,10}$ ($808 + 808 = 1{,}616$ states), totaling $1{,}960$ states.
+
+\begin{theorem}[Monotone Quad Reduction and Shifted Integer-Cut SOS on \texttt{M120}]
+\label{thm:m120}
+Let $n \ge 1$ be any integer (even or odd), and let $D$ be any drawing of $K_{3,3,n}$ with $X_0 = 1$ (pinned WLOG to $((1,4),(2,5))$), $x_2(u,v) \ge 1$ for all $\{u,v\} \subset C$ (when $n \ge 3$), and every $c \in C$ lying in the $152$ exact $K_{3,3,1}$ states $S_2 \cup S_{3,01} \cup S_{3,10} \cup S_{4,11}$ (deduplicated to $U = 120$ classes, matrix $M_{120}$, $A := M_{120} - 3J$). Then $\iocr(D) \ge H(3,3,n)$ with no induction on $n$ and no external $K_{6,n}$ bound (verified in \textup{\texttt{verify\_k33n\_m120\_alln.py}}).
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For $n \in \{1,2\}$ this is Lemma~\ref{lem:base}. For $n \ge 3$, $2(\iocr(D) - H(3,3,n)) \ge y^T A y - 2\Delta - \one_{2 \nmid n}$ is an even integer, so it suffices to prove $y^T A y > 2\Delta - 1$ for odd $n$ and $y^T A y > 2\Delta - 2$ for even $n$. First, an upgraded homogeneous exact-integer Bareiss certificate ($\mathrm{DEN} = 10{,}000$, $116$ positive minors, $4$-quad kernel $Q_0,\dots,Q_3$) certifies $y^T A y \ge \frac{3}{5}(v^T y)^2 \ge \frac{3}{5}\Delta^2$ for $\Delta > 0$, closing all even $n$ and all odd $n$ with $\Delta \le 0$ or $\Delta \ge 3$. Second, direct exact-integer checks confirm $(A \one_{Q_m})_u \ge 0$ for all $u \in \{0,\dots,119\}$ and $d^T \one_{Q_m} = 0$ for $m = 0,\dots,3$. Peeling $y = \tilde{y} + \sum_{m=0}^3 c_m \one_{Q_m}$ ($c_m = \min_{u \in Q_m} y_u \in \Z_{\ge 0}$) yields $\tilde{y} \in \Z_{\ge 0}^{120}$ with $d^T \tilde{y} = \Delta$, $\min_{u \in Q_m} \tilde{y}_u = 0$ for all $m$, and $y^T A y \ge \tilde{y}^T A \tilde{y}$. Splitting by support in $S_2$ and zeroed quad coordinates reduces $\Delta = 1$ to $15$ cases ($5$ $\Z_2 \times \Z_2$-orbits) and $\Delta = 2$ to $108$ cases ($34$ orbits). Writing $\tilde{y} = y_0 + z$ ($z \in \Z_{\ge 0}^k$, $d_k^T z = 0$) and lifting $x_{\mathrm{lift}} = [1; z]$ to $(k+1) \times (k+1)$ matrix $H_0$, exact Bareiss certificates ($4{,}563$ positive minors across all $39$ orbits) verify
+\[
+  \mathrm{DEN}\, H_0 - B_{\mathrm{num}} E_{00} = P_{\mathrm{int}} + N_{\mathrm{int}}
+  + \bigl(w_{\mathrm{int}} d_{\mathrm{ext}}^T + d_{\mathrm{ext}} w_{\mathrm{int}}^T\bigr)
+  + \sum_{u=1}^k c_{\mathrm{int}}[u]\bigl(2 e_u e_u^T - e_0 e_u^T - e_u e_0^T\bigr)
+\]
+with $P_{\mathrm{int}} \succeq 0$, $N_{\mathrm{int}} \ge 0$, $c_{\mathrm{int}} \ge 0$, and $B_{\mathrm{num}}/\mathrm{DEN} = 51/50 > 1$ ($\Delta = 1$) or $151/50 > 3$ ($\Delta = 2$). Since $z_u(z_u - 1) \ge 0$ for every integer $z_u \ge 0$ and $d_k^T z = 0$, we conclude $y^T A y \ge \tilde{y}^T A \tilde{y} \ge B_{\mathrm{num}}/\mathrm{DEN} > 2\Delta - 1$.
+\end{proof}
+
+\begin{theorem}[All-$n$ Unrestricted-$x_1$ Closure at $X_0 = 1$ via $\gamma = 1/10$ Cross-Term Borrowing; \texttt{verify\_k33n\_x01\_alln\_allx1.py}]
+\label{thm:x01-alln}
+Let $n \ge 1$ be any integer (both even and odd). Assume~\eqref{eq:ss-input} for $m = n$ and $m = t \le n$, together with $x_2(u,v) \ge 1$ for all $\{u,v\} \subset C$ when $n \ge 3$. Then every drawing $D$ of $K_{3,3,n}$ with $X_0 = 1$ and arbitrary $x_1(c) \in \{2,\dots,36\}$ satisfies $\iocr(D) \ge H(3,3,n)$ (with \emph{zero} $K_{3,3,n-1}$ induction).
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For $n \in \{1,2\}$ this is Lemma~\ref{lem:base}. Suppose $n \ge 3$ and $\iocr(D) < H(3,3,n)$. By~\eqref{eq:ss-input} on $K_{6,n}$, $\Delta = 3n - X_1 \ge 1$ (even $n$) or $\ge 2$ (odd $n$). Take $\mathcal{S}_{\mathrm{core}} = \mathcal{S}_{\le 5}$ ($1{,}238$ syndromes, $1{,}960$ states deduplicating to $M_{1460}$). Every $c_j^* \in C_D$ has $s_j := x_1(c_j^*) - 3 \ge 3$, $S := \sum_{j=1}^t s_j \ge 3t$, and $Q := 2X_2(C_D) - (3t^2 - 6t) \ge 3(t \bmod 2) \ge 0$ by~\eqref{eq:ss-input} on $K_{6,t}$. Under the $\Z_2 \times \Z_2$ stabilizer of the pinned pair $((1,4),(2,5))$, the master certificate \texttt{cert\_P1} ($\mathrm{DEN}_1 = 12{,}800{,}000$) verifies $A_{45} := M_{1460} - 3J - \frac{9}{20} v v^T = (P_1 + N_1)/\mathrm{DEN}_1$ with $N_1 \ge 0$, exact $28$-dim Harborth-quad kernel, and all $4$ free blocks certified SPD by Congruence-SDD.
+\begin{itemize}
+  \item \emph{Case $t = 0$:} $2(\iocr(D) - H) \ge \frac{9}{20}(v^T y)^2 - 2\Delta - \one_{2 \nmid n}$, which strictly exceeds $-2$ whenever some $x_1(c) \ge 6$ ($v^T y \ge \Delta + 2$), whenever $\Delta \ge 4$, or whenever $\Delta \in \{1,2,3\}$ with $k_{4,00} + k_5 \ge 1$ ($v^T y \ge \Delta + 27/20$). The sole remaining subcase ($\Delta \in \{1,2,3\}$, $k_{4,00} = k_5 = 0$, all $x_1 \le 5$) is closed for every even and odd $n \ge 1$ by Theorem~\ref{thm:m120}.
+  \item \emph{Case $t \ge 1$:} Since $v^T y - S \ge \Delta \ge 1$, assign $\gamma_j = 1/10$ to the single $\Stab(\mathrm{pin})$-orbit of $s_6 = 1812$ and $\gamma_j = 0$ to all other $30{,}728$ outside orbits and all $400{,}693$ Rule-0 syndromes. Using $s_j \ge 3$ and $v^T y - S > 0$,
+  \[
+    \frac{9}{20}(v^T y)^2 \ge \frac{9}{20}\Delta^2 + \frac{4}{5}\Delta S + \frac{9}{20} S^2 + \sum_{j=1}^t 3\gamma_j (v^T y - S),
+  \]
+  and the exact convexity identity with $\tau_j := S/s_j > 0$ decomposes the cross-term deficit as
+  \begin{align*}
+    \frac{9}{20}S^2 &+ \sum_{j=1}^t 3\gamma_j (v^T y - S) + y^T A_{45} y - 2\sum_{j=1}^t a(c_j^*)^T y \\
+    &= \sum_{j=1}^t \frac{s_j}{S}\!\left[\Bigl(\frac{9}{20}s_j^2 - 3\gamma_j s_j\Bigr)\tau_j^2 - 2\tau_j\Bigl(a(c_j^*) - \frac{3\gamma_j}{2}v\Bigr)^T y + y^T A_{45} y\right].
+  \end{align*}
+  Because $\frac{9}{20}s_j^2 - 3\gamma_j s_j \ge \frac{81}{20} - 9\gamma_j$ for all $s_j \ge 3$ ($4.05$ at $\gamma = 0$; $3.15$ at $\gamma = 1/10$), verifying the single-syndrome quadratic nonnegativity across all $523{,}050$ outside syndromes ($400{,}693$ Rule~0, $30{,}693$ easy orbits via $5{,}220$ sparse CS vectors, $32$ tight/shifted orbits via exact \texttt{Fraction} Gershgorin diagonal-slack including $s_6 = 1812$ at $\gamma = 1/10$, and $4$ bordered $4$-block Schur orbits via Congruence-SDD) yields
+  \[
+    2(\iocr(D) - H(3,3,n)) \ge \frac{9}{20}\Delta^2 + \frac{4}{5}\Delta S - 2\Delta - \one_{2 \nmid n}
+    \ge \begin{cases} +17/20 > 0 & (\text{even } n,\; \Delta \ge 1,\; S \ge 3), \\ +8/5 > 0 & (\text{odd } n,\; \Delta \ge 2,\; S \ge 3), \end{cases}
+  \]
+  a contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Odd-Step Unrestricted-$x_1$ Closure at $X_0 = 3$ via Universal $\theta = 1/6$ Identity; \texttt{verify\_k33n\_x03\_odd\_all.py}]
+\label{thm:x03-odd}
+Let $n = 2r + 1 \ge 3$ be odd, assuming $\iocr(K_{3,3,2r}) \ge H(3,3,2r)$, $\iocr(K_{3,3,2r-1}) \ge H(3,3,2r-1)$, and~\eqref{eq:ss-input} at $m = 2r+1$ alone (no $K_{6,t}$ bound for $t < n$). Then every drawing $D$ of $K_{3,3,2r+1}$ with $X_0 = 3$ (all $816$ patterns / $19$ orbits) and arbitrary $x_1(c) \in \{0,\dots,36\}$ satisfies $\iocr(D) \ge H(3,3,2r+1)$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Suppose $\iocr(D) = 6r^2 + 6r + 2 - L$ ($L \ge 0$). Lemma~\ref{lem:pairpos} gives $x_2 \ge 1$, and~\eqref{eq:ss-input} gives $\Delta = 3n - X_1 \ge 4$. On $9$ of the $19$ orbits, exhaustive $\F_2$ enumeration certifies $\min x_1 \ge 3$, so $\Delta \le 0 < 4$, immediate contradiction. On the $10$ active orbits, deleting $c \in C$ against $\iocr(K_{3,3,2r}) \ge 6r^2 + 1$ gives nonnegative vertex slack $s(c) := (3n - 2 - L) - (x_1(c) + d_2(c)) \ge 0$. Summing $s(c)$ over $C_K$ cancels all $3nn'$ terms and yields
+\[
+  y^T (M_u - 3J) y \le \Delta + S_D + U_{\mathrm{cross}} + n' - s_K - n' L \le \Delta + S_D + U_{\mathrm{cross}} + n',
+\]
+where $U_{\mathrm{cross}} := 3tn' - E_{\mathrm{cross}}(C_D, C_K)$. Subtracting the rank-$2$ cross-term $\frac{1}{12}(\one d^T + d \one^T)$ from $M_u - 3J$ extracts
+\[
+  \frac{1}{12} y^T (\one d^T + d \one^T) y = \frac{1}{6} n' (d^T y) \ge \frac{1}{6} n' (\Delta + S_D) \ge n'
+\]
+whenever $t \ge 1$ (since $\Delta \ge 4$ and $S_D \ge 2t \ge 2 \implies \Delta + S_D \ge 6$), canceling the odd-step $+n'$ slack term identically! Exact-integer Congruence-SDD certifies $M_u - 3J - \frac{1}{12}(\one d^T + d \one^T) - \alpha v v^T - N = P \succ c I$ with $\alpha > 1/5$ across all $10$ active orbits (with $25$ coset-verified $\mathcal{S}_{\mathrm{extra}}$ syndromes absorbed into the core, $12{,}918$ sparse CS vectors, and $28$ dedicated Schur certificates establishing $\rho_1 = \Lambda_1 / w_{\mathrm{req}}^2 < 4\alpha_1$), producing the strict contradiction
+\[
+  0 \ge \Bigl(\frac{\Delta + S_D}{6} - 1\Bigr) n' + \Bigl(\alpha_1 - \frac{\rho_1}{4}\Bigr) S_D^2 + (2\alpha_1 \Delta - 1) S_D + (\alpha_1 \Delta^2 - \Delta) > 0
+\]
+for all $\Delta \ge 4$, $S_D \ge 2$ (and similarly at $t = 0$ and $U_{\mathrm{cross}} \le 0$).
+\end{proof}
+
+\begin{theorem}[Odd-Step Unrestricted-$x_1$ Closure at $X_0 = 5$ and $X_0 \ge 7$ via 3-Tier Hybrid; \texttt{verify\_k33n\_x05\_odd\_all.py}, \texttt{verify\_k33n\_x0ge7\_odd\_all.py}]
+\label{thm:x05ge7-odd}
+Let $n = 2r + 1 \ge 3$ be odd, assuming $\iocr(K_{3,3,2r}) \ge H(3,3,2r)$, $\iocr(K_{3,3,2r-1}) \ge H(3,3,2r-1)$, and~\eqref{eq:ss-input} for $1 \le m \le 2r+1$. Then every drawing $D$ of $K_{3,3,2r+1}$ with odd $X_0 \in \{5,7,9,11,13,15,17\}$ (all $130{,}238$ patterns across $2{,}040$ orbits) and arbitrary $x_1(c) \in \{0,\dots,36\}$ satisfies $\iocr(D) \ge H(3,3,2r+1)$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Under $\iocr(D) = 6r^2 + 6r + 2 - L$, we have $\Delta \ge X_0 + 1$ ($\ge 6$ at $X_0 = 5$; $\ge 8$ at $X_0 \ge 7$). Each of the $144$ ($X_0 = 5$) and $1{,}896$ ($X_0 \ge 7$) $\Aut(K_{3,3})$-orbits is closed by one of three exact tiers:
+\begin{enumerate}
+  \item \emph{Tier~0} (\texttt{min\_x1>=3}): $75$ orbits ($X_0 = 5$) and $958$ orbits ($X_0 \ge 7$) admit no $K_{3,3,1}$ state with $x_1 \le 2$, forcing $\Delta \le 0 < X_0 + 1$.
+  \item \emph{Tier~1} (\texttt{pdiag\_qge0}, zero matrix bytes): $10$ orbits ($X_0 = 5$) and $735$ orbits ($X_0 \ge 7$) satisfy $\mathrm{offdiag}(M_u - 3J - \alpha d d^T) \ge 0$ with diagonal $P = \diag(3 - \alpha d_u^2) \succ 0$ ($\alpha > 1/9$ at $X_0 = 5$; $\alpha > 1/13$ at $X_0 \ge 7$). Using $Q = 2X_2(C_D) - (3t^2 - 6t) \ge 0$ from~\eqref{eq:ss-input} on $C_D$ and verifying $\rho(\sigma) = (\sum_{a_u > 0} a_u^2 / P_{uu}) / w_{\min}(\sigma)^2 < \alpha$ across all non-Rule-0 outside syndromes yields $2(\iocr(D) - H) > \alpha \Delta^2 - 2\Delta + (2X_0 - 3) > -2$.
+  \item \emph{Tier~2} (\texttt{p\_cI\_gamma}): The remaining $59$ orbits ($X_0 = 5$) and $203$ orbits ($X_0 \ge 7$) certify $M_u - (3 + \gamma) J - \alpha v v^T - N = P \succ c I$ via exact-integer Congruence-SDD with $\gamma > 0$ satisfying $4\gamma(48\alpha - 7) \ge 1$ ($X_0 = 5$) or $4\gamma(80\alpha - 9) \ge 1$ ($X_0 \ge 7$). In the vertex-slack inequality $y^T(M_u - 3J)y \le \Delta + S_D + U_{\mathrm{cross}} + n'$, the quadratic term $\gamma (n')^2 - n' \ge -\frac{1}{4\gamma}$ absorbs $+n'$, while $1{,}218$ CS + $65$ Schur certs ($X_0 = 5$) and $752$ CS + $75$ Schur certs ($X_0 \ge 7$) certify $\rho_1 < 4\alpha_1$, yielding the strict contradiction $0 > -\frac{1}{4\gamma_1} + (48\alpha_1 - 7) \ge 0$ (resp.\ $-\frac{1}{4\gamma_1} + (80\alpha_1 - 9) \ge 0$). \qedhere
+\end{enumerate}
+\end{proof}
+
+%=============================================================================
+\section{Complete Strong Induction Proof of the Master Theorem}
+\label{sec:proof}
+%=============================================================================
+
+\subsection{Even-step inductive closure}
+
+We first record the $56$-state copositivity lemma closing the extremal $X_2 = Z(6,2r)$ branch of the dedicated even-step $X_0 = 1$ proof.
+
+\begin{lemma}[$56$-State Copositivity for $X_0 = 1$, $x_1 \in \{2,3\}^n$; \texttt{verify\_k33n\_m56.py}]
+\label{lem:m56}
+Let $n \ge 1$ and let $D$ be any drawing of $K_{3,3,n}$ with $X_0 = 1$ (pinned WLOG to $((1,4),(2,5))$), $x_2(u,v) \ge 1$ for all $\{u,v\} \subset C$, and $x_1(c) \in \{2,3\}$ for every $c \in C$ ($56$ exact states: $8$ in $S_2$ and $48$ in $S_{3,01} \cup S_{3,10}$). Letting $k_2 := |\{c \in C : x_1(c) = 2\}|$, we have
+\[
+  X_2 \ge \frac{3n^2 - 6n}{2} + \frac{n^2}{200} + \frac{3}{10} k_2^2.
+\]
+Consequently, $\iocr(D) \ge H(3,3,2r) = 6r^2 + 1$ for every even $n = 2r \ge 2$ (and $\iocr(D) \ge H(3,3,2r+1)$ for every odd $n = 2r+1 \ge 23$).
+\end{lemma}
+
+\begin{proof}
+Exact-integer and rational verification in \texttt{verify\_k33n\_m56.py} rebuilds the $56 \times 56$ clipped pair-distance matrix $M_{1,\mathrm{clip}}$ (raw diagonal $\ge 6$) from raw $\F_2$ $K_{3,3,1}$/$K_{3,3,2}$ equations and certifies $10{,}000\, M_{1,\mathrm{clip}} - 30{,}100\, J - 6{,}000\, \one_{S_2}\one_{S_2}^T - N_{\mathrm{int}} = L D L^T \succ 0$ with $N_{\mathrm{int}} \ge 0$ via $56$ strictly positive exact \texttt{Fraction} pivots. For even $n \ge 2$, $\min_{k \in \Z_{\ge 0}}(\frac{3}{10}k^2 - k) = -\frac{4}{5}$ gives $\iocr(D) - H(3,3,2r) \ge \frac{n^2}{200} - \frac{4}{5} \ge -\frac{39}{50} > -1$, hence $\iocr(D) \ge H(3,3,2r)$ by integrality.
+\end{proof}
+
+\begin{proposition}[Complete Even-Step Closure]
+\label{prop:even-step}
+Let $r \ge 2$ ($n = 2r \ge 4$). Assume $\iocr(K_{3,3,2r-1}) \ge H(3,3,2r-1)$, $\iocr(K_{3,3,2r-2}) \ge H(3,3,2r-2)$, and~\eqref{eq:ss-input} for $m \le 2r$. Then $\iocr(K_{3,3,2r}) \ge H(3,3,2r) = 6r^2 + 1$.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that some drawing $D$ of $K_{3,3,2r}$ satisfies $\iocr(D) = 6r^2 - L$ ($L \ge 0$). By Lemma~\ref{lem:pairpos} (using $n = 2r \ge 4 \ge 3$, Lemma~\ref{lem:base}, and $\iocr(K_{3,3,2r-2}) \ge H$), $x_2(u,v) \ge 1$ for all $\{u,v\} \subset C$. By Lemma~\ref{lem:base}(1), $X_0 \in \{1, 3, 5, 7, 9, 11, 13, 15, 17\}$:
+\begin{itemize}
+  \item \emph{$X_0 = 1$ ($18$ patterns, $1$ orbit):} Closed independently by \emph{both} Theorem~\ref{thm:x01-alln} (with Theorem~\ref{thm:m120}) \emph{and} the dedicated even-step verifier \texttt{verify\_k33n\_x01\_even\_all.py} together with Lemma~\ref{lem:m56} (\texttt{verify\_k33n\_m56.py}, closing the extremal $X_2 = Z(6,2r)$ branch, while exact-integer Congruence-SDD + $576$ CS + $11$ border-SDD + $10$ Schur certs close the slack-$1$ branch $x_1(c) + d_2(c) = 6r - 3$ across all $524{,}288$ syndromes).
+  \item \emph{$X_0 = 3$ ($816$ patterns, $19$ orbits):} Closed with zero $x_1$ cap by \texttt{verify\_k33n\_x03\_all.py} ($9$ $\min x_1 \ge 3$ orbits + $10$ active orbits via exact $Q$-cancellation $y^T(M_u - 3J)y \le \Delta + S_D + U_{\mathrm{cross}}$ with $\Delta \ge 3$, $\alpha_1 \ge 1/4 > 1/5$, $3{,}702$ CS + $44$ Schur certs).
+  \item \emph{$X_0 = 5$ ($8{,}568$ patterns, $144$ orbits):} Closed with zero $x_1$ cap by \texttt{verify\_k33n\_x05\_all.py} ($75$ $\min x_1 \ge 3$ + $18$ zero-matrix \texttt{pdiag} + $51$ \texttt{p\_cI} orbits with $\Delta \ge 5$, $\alpha_1 \ge 1/5 > 1/6$, $1{,}239$ CS + $85$ Schur certs).
+  \item \emph{$X_0 \ge 7$ ($121{,}670$ patterns, $1{,}896$ orbits):} Closed without $x_1$ cap by \texttt{verify\_k33n\_x0ge7\_all.py} ($958$ $\min x_1 \ge 3$ + $843$ zero-matrix \texttt{pdiag} + $95$ \texttt{p\_cI} orbits with $\Delta \ge X_0 \ge 7$, $\alpha_1 \ge 3/20 > 1/7$, $895$ CS + $85$ Schur certs).
+\end{itemize}
+All $2^{17} = 131{,}072$ odd-parity core patterns are eliminated, proving $\iocr(K_{3,3,2r}) \ge H(3,3,2r)$.
+\end{proof}
+
+\subsection{Odd-step inductive closure}
+\begin{proposition}[Complete Odd-Step Closure]
+\label{prop:odd-step}
+Let $r \ge 1$ ($n = 2r + 1 \ge 3$). Assume $\iocr(K_{3,3,2r}) \ge H(3,3,2r)$, $\iocr(K_{3,3,2r-1}) \ge H(3,3,2r-1)$, and~\eqref{eq:ss-input} for $m \le 2r+1$. Then $\iocr(K_{3,3,2r+1}) \ge H(3,3,2r+1) = 6r^2 + 6r + 3$.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that some drawing $D$ of $K_{3,3,2r+1}$ has $\iocr(D) < H(3,3,2r+1)$. Since $n = 2r+1 \ge 3$, Lemma~\ref{lem:pairpos} (using Lemma~\ref{lem:base} and $\iocr(K_{3,3,2r-1}) \ge H$) forces $x_2(u,v) \ge 1$ for all $\{u,v\} \subset C$. By Lemma~\ref{lem:base}(1), $X_0 \in \{1,3,5,7,9,11,13,15,17\}$:
+\begin{itemize}
+  \item $X_0 = 1$ ($18$ patterns) is closed by Theorem~\ref{thm:x01-alln} (using Theorem~\ref{thm:m120});
+  \item $X_0 = 3$ ($816$ patterns, $19$ orbits) is closed by Theorem~\ref{thm:x03-odd};
+  \item $X_0 = 5$ ($8{,}568$ patterns, $144$ orbits) and $X_0 \ge 7$ ($121{,}670$ patterns, $1{,}896$ orbits) are closed by Theorem~\ref{thm:x05ge7-odd}.
+\end{itemize}
+All $2^{17} = 131{,}072$ odd-parity core patterns are eliminated, proving $\iocr(K_{3,3,2r+1}) \ge H(3,3,2r+1)$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:master}}
+\begin{proof}[Proof of Theorem~\ref{thm:master}]
+For every integer $n \ge 1$, Proposition~\ref{prop:upper} gives $\iocr(K_{3,3,n}) \le \crnum(K_{3,3,n}) \le H(3,3,n)$. We prove $\iocr(K_{3,3,n}) \ge H(3,3,n)$ by strong induction on $n \ge 1$:
+\begin{itemize}
+  \item \emph{Base cases $n = 1, 2$:} Proved directly in Lemma~\ref{lem:base}(2)--(3).
+  \item \emph{Inductive step ($n \ge 3$):} Assume $\iocr(K_{3,3,m}) \ge H(3,3,m)$ for all $1 \le m < n$ (in particular $m \in \{n-1, n-2\}$). If $n = 2r + 1 \ge 3$ is odd, Proposition~\ref{prop:odd-step} gives $\iocr(K_{3,3,2r+1}) \ge H(3,3,2r+1)$. If $n = 2r \ge 4$ is even, Proposition~\ref{prop:even-step} gives $\iocr(K_{3,3,2r}) \ge H(3,3,2r)$.
+\end{itemize}
+By strong induction, $\iocr(K_{3,3,n}) = \crnum(K_{3,3,n}) = H(3,3,n) = 1 + \lceil 3n^2/2 \rceil$ holds for every integer $n \ge 1$.
+\end{proof}
+
+%=============================================================================
+\section{Standalone Exact-Integer Verification Bundle and Disclosure}
+\label{sec:verification}
+%=============================================================================
+
+\subsection{Zero-dependency verification bundle}
+All computational steps in this paper are packaged in a self-contained directory containing $11$ standalone Python~3 scripts, $10$ certificate files (total payload $21.41\text{ MB}$), a single master runner \texttt{run\_all\_k33n.py}, and a cryptographic manifest \texttt{SHA256SUMS}. The entire verification suite executes from scratch via a single command:
+\begin{verbatim}
+    python3 -O run_all_k33n.py
+\end{verbatim}
+Design guarantees enforced across every script in the bundle:
+\begin{itemize}
+  \item \textbf{Pure Python standard library:} zero SAT solvers (\texttt{pysat}, \texttt{kissat}, \texttt{cadical}), zero \texttt{numpy}/\texttt{scipy}, and no third-party packages or custom compiled extensions.
+  \item \textbf{Zero \texttt{assert} statements and zero temporary files:} every check uses explicit runtime exceptions (\texttt{require}) and passes under \texttt{python3 -O -W error}.
+  \item \textbf{Zero floating-point proof trust:} wherever a floating-point Cholesky routine is used to propose an integer congruence factor $W$, acceptance is decided strictly in arbitrary-precision Python integers ($G = W M W^T$ strictly diagonally dominant) or exact \texttt{fractions.Fraction} arithmetic.
+  \item \textbf{Scoped self-certification from raw definitions:}
+  \begin{enumerate}
+    \item \texttt{verify\_k33n\_base\_lemmas.py} (script~1 of Table~\ref{tab:bundle}) verifies Proposition~\ref{prop:upper} by exact rational geometry ($n = 1,\dots,12$ and canonical ray-order templates) supporting the analytic sign-invariance proof, and verifies Lemma~\ref{lem:base} directly from raw $\F_2$ parity-check matrices plus meet-in-the-middle (no $524{,}288$-entry BFS table).
+    \item \texttt{verify\_k33n\_m56.py} and \texttt{verify\_k33n\_m120\_alln.py} (scripts~2--3) rebuild the raw $K_{3,3,1}$/$K_{3,3,2}$ parity-check systems and the exact $524{,}288$-syndrome BFS table for their finite state sets ($x_1 \le 3$ and $x_1 \le 4$), without requiring the unrestricted $512$-to-$1$ syndrome map.
+    \item All eight unrestricted-$x_1$ verifiers (scripts~4--11 of Table~\ref{tab:bundle}) rebuild $G$ and $H$ from raw graph definitions, verify $G H^T = 0 \pmod 2$ and full rank, certify that all $17$ compatibility checks vanish identically, certify the $512$-to-$1$ rank-$19$ syndrome map $s_6$ on $K_{\mathrm{star}}$ with $\ker(s_6) \subseteq \ker(s_7)$, and build the exact $524{,}288$-syndrome BFS distance table from scratch.
+  \end{enumerate}
+\end{itemize}
+
+Table~\ref{tab:bundle} provides the complete theorem-to-script map in logical proof order together with certificate payloads and end-to-end runtimes measured under \texttt{python3 -O -W error}.
+
+\begin{table}[ht]
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r>{\ttfamily}lp{5.8cm}rr@{}}
+\toprule
+\# & \normalfont Script & Role in Proof & Cert & Time \\
+\midrule
+1 & verify\_k33n\_base\_lemmas.py & Prop.~\ref{prop:upper}, Lemma~\ref{lem:base} ($K_{3,3}$ parity, $n{=}1,2$, Lem.~Q, $K_{6,3}{\ge}6$) & built-in & $0.55\text{ s}$ \\
+2 & verify\_k33n\_m56.py & Lemma~\ref{lem:m56} (\texttt{M56}: $X_0{=}1$, $x_1 \in \{2,3\}^n$, exact $LDL^T$) & $18.7\text{ KB}$ & $0.88\text{ s}$ \\
+3 & verify\_k33n\_m120\_alln.py & Thm.~\ref{thm:m120} (\texttt{M120}: all-$n$ Monotone Quad + Integer-Cut SOS) & $667.2\text{ KB}$ & $53.64\text{ s}$ \\
+4 & verify\_k33n\_x01\_even\_all.py & Prop.~\ref{prop:even-step} ($X_0{=}1$ even step, $18$ patterns, no $x_1$ cap) & $2.52\text{ MB}$ & $14.15\text{ s}$ \\
+5 & verify\_k33n\_x03\_all.py & Prop.~\ref{prop:even-step} ($X_0{=}3$ even step, $19$ orbits, no $x_1$ cap) & $5.97\text{ MB}$ & $93.61\text{ s}$ \\
+6 & verify\_k33n\_x05\_all.py & Prop.~\ref{prop:even-step} ($X_0{=}5$ even step, $144$ orbits, no $x_1$ cap) & $708.8\text{ KB}$ & $5.20\text{ s}$ \\
+7 & verify\_k33n\_x0ge7\_all.py & Prop.~\ref{prop:even-step} ($X_0{\ge}7$ even step, $1{,}896$ orbits, no $x_1$ cap) & $691.3\text{ KB}$ & $14.70\text{ s}$ \\
+8 & verify\_k33n\_x01\_alln\_allx1.py & Thm.~\ref{thm:x01-alln} ($X_0{=}1$ even \& odd $n$, $\gamma{=}1/10$ borrowing) & $4.34\text{ MB}$ & $57.74\text{ s}$ \\
+9 & verify\_k33n\_x03\_odd\_all.py & Thm.~\ref{thm:x03-odd} ($X_0{=}3$ odd step, $19$ orbits, $\theta{=}1/6$ identity) & $5.18\text{ MB}$ & $54.70\text{ s}$ \\
+10 & verify\_k33n\_x05\_odd\_all.py & Thm.~\ref{thm:x05ge7-odd} ($X_0{=}5$ odd step, $144$ orbits, 3-tier hybrid) & $410.2\text{ KB}$ & $4.25\text{ s}$ \\
+11 & verify\_k33n\_x0ge7\_odd\_all.py & Thm.~\ref{thm:x05ge7-odd} ($X_0{\ge}7$ odd step, $1{,}896$ orbits, 3-tier hybrid) & $986.1\text{ KB}$ & $30.90\text{ s}$ \\
+\midrule
+ & \normalfont\textbf{Total (11/11 PASS)} & \textbf{Theorem~\ref{thm:master}} (all $2^{17}$ core patterns) & \textbf{21.41 MB} & \textbf{330.36 s} \\
+\bottomrule
+\end{tabular}
+\caption{Complete theorem-to-script map for Theorem~\ref{thm:master} executed under \texttt{python3 -O -W error}. Exact SHA-256 digests are recorded in \texttt{SHA256SUMS}.}
+\label{tab:bundle}
+\end{table}
+
+\subsection{AI-assisted research and refereeing disclosure}
+Both the mathematical proof architecture (syndrome-reduction copositivity, Monotone Quad Reduction, $\gamma = 1/10$ cross-term borrowing, and universal $\theta = 1/6$ cancellation) and the exact-integer verification scripts were developed with substantial assistance from automated AI mathematical reasoning systems. Every computational check in this paper is self-contained and directly auditable by running \texttt{python3 -O run\_all\_k33n.py} inside the release directory. However, \textbf{this manuscript and its verification bundle have not yet been refereed by a human mathematician}. Independent human inspection of both the paper and the standalone Python verification suite is strongly encouraged.
+
+%=============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Asa}
+K.~Asano,
+\emph{The crossing number of $K_{1,3,n}$ and $K_{2,3,n}$},
+J.\ Graph Theory \textbf{10} (1986), 1--8.
+
+\bibitem{CHN}
+K.~Clancy, M.~Haythorpe, and A.~Newcombe,
+\emph{A survey of graphs with known or bounded crossing numbers},
+Australas.\ J.\ Combin.\ \textbf{78} (2020), 209--296; \texttt{arXiv:1901.05155}.
+
+\bibitem{BipSDP}
+D.~Brosch and S.~Polak,
+\emph{New lower bounds on crossing numbers of $K_{m,n}$ from semidefinite matrices and abelian $C^*$-algebras},
+Math.\ Program.\ (2023), \texttt{doi:10.1007/s10107-023-02028-1}.
+
+\bibitem{GHLPRY}
+E.~Gethner, L.~Hogben, B.~Lidick\'y, F.~Pfender, A.~Ruiz, and M.~Young,
+\emph{On crossing numbers of complete tripartite and balanced complete multipartite graphs},
+J.\ Graph Theory \textbf{84} (2017), 552--565; \texttt{arXiv:1410.0720}.
+
+\bibitem{Har71}
+H.~Harborth,
+\emph{\"Uber die Kreuzungszahl vollst\"andiger, $n$-geteilter Graphen},
+Math.\ Nachr.\ \textbf{48} (1971), 179--188.
+
+\bibitem{Har76}
+H.~Harborth,
+\emph{Parity of numbers of crossings for complete $n$-partite graphs},
+Math.\ Slovaca \textbf{26} (1976), 77--95.
+
+\bibitem{Ho04}
+P.~T.~Ho,
+\emph{The crossing number of $K_{1,5,n}$, $K_{2,4,n}$ and $K_{3,3,n}$},
+Int.\ J.\ Pure Appl.\ Math.\ \textbf{17} (2004), 491--515 (cited via \texttt{Zbl 1060.05026} and~\cite{Sch}).
+
+\bibitem{Kle}
+D.~J.~Kleitman,
+\emph{The crossing number of $K_{5,n}$},
+J.\ Combin.\ Theory \textbf{9} (1970), 315--323.
+
+\bibitem{OH14}
+Z.~Ouyang and Y.~Huang,
+\emph{On the crossing number of products of $K_{3,3}$ with $S_n$},
+Operations Research Transactions \textbf{18}(2) (2014), 69--76.
+
+\bibitem{Ouy25}
+Z.~Ouyang,
+\emph{The crossing numbers of $K_{3,3,n}$ and $K_{3,3} \mathbin{\square} T$},
+Bull.\ Malays.\ Math.\ Sci.\ Soc.\ \textbf{48} (2025), Article~84,
+\texttt{doi:10.1007/s40840-025-01868-8} (\texttt{Zbl 1562.05263}; exact ordinary value $\crnum(K_{3,3,3}) = 15$ from abstract/\texttt{Zbl 1562.05263} and ordinary lower bound $\crnum(K_{3,3,n}) \ge Z(6,n) + 2n + 1$ as attributed in~\cite[p.~48]{Sch}; full text not inspected).
+
+\bibitem{PT}
+J.~Pach and G.~T\'oth,
+\emph{Which crossing number is it anyway?},
+J.\ Combin.\ Theory Ser.\ B \textbf{80} (2000), 225--246.
+
+\bibitem{Sch}
+M.~Schaefer,
+\emph{The graph crossing number and its variants: a survey},
+Electron.\ J.\ Combin., Dynamic Survey DS21 (9th ed., 2026).
+
+\bibitem{SS}
+M.~Schaefer and D.~\v{S}tefankovi\v{c},
+\emph{Crossing numbers of complete graphs: the independent odd crossing number},
+preprint, \texttt{arXiv:2611.21516} (16 November 2026).
+
+\bibitem{Tut}
+W.~T.~Tutte,
+\emph{Toward a theory of crossing numbers},
+J.\ Combin.\ Theory \textbf{8} (1970), 45--53.
+
+\end{thebibliography}
+
+\end{document}
