@@ -804,7 +804,10 @@ def main():
     M120, _, mems120, _ = dedup_rows(M152)
     require(len(M120) == 120, f"Expected U120=120, got {len(M120)}")
 
-    with open(os.path.join(SCRIPT_DIR, "k33n_x01_even_all_certs.json")) as f:
+    cert_path = os.path.join(os.path.dirname(SCRIPT_DIR), "certificates", "k33n_x01_even_all_certs.json")
+    if not os.path.exists(cert_path):
+        cert_path = os.path.join(SCRIPT_DIR, "k33n_x01_even_all_certs.json")
+    with open(cert_path, "r", encoding="utf-8") as f:
         certs = json.load(f)
 
     c268 = certs["cert_M268"]

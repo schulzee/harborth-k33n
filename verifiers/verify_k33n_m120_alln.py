@@ -4,7 +4,7 @@ K_{3,3,n} X_0 = 1 M120 Copositivity & Shifted Integer-Cut SOS Theorem.
 Theorem (All-n Exact iocr Theorem for X_0 = 1 on M120, and Full All-n Closure for X_0 = 1, x_1 <= 5):
   Let n >= 1 be ANY positive integer (EVEN OR ODD), and let D be ANY drawing of K_{3,3,n} with:
     (i)   X_0 = 1 (the unique K_{3,3} crossing, pinned WLOG to ((1,4),(2,5)) via Aut(K_{3,3})),
-    (ii)  x_2(u, v) >= 1 for all pairs {u, v} subset C (automatically forced by Lemma 2.3 for n >= 3
+    (ii)  x_2(u, v) >= 1 for all pairs {u, v} subset C (automatically forced by Lemma 2.4 for n >= 3
           whenever iocr(D) < H(3, 3, n), iocr(K_{3,3,n-2}) >= H(3, 3, n-2), iocr(K_{6,3}) >= 6, and
           Lemma Q; for n = 1, X_0 = 1 forces x_1(c) >= 2 so iocr(D) >= 3 = H(3, 3, 1); for n = 2,
           X_0 = 1 and Lemma Q [x_1(u) + x_1(v) + x_2(u, v) >= 6] directly give iocr(D) >= 7 = H(3, 3, 2)),
@@ -552,7 +552,9 @@ def reconstruct_P_from_free(n, quads_list, free_idx, triu, label):
 
 def main():
     t0 = time.time()
-    cert_path = os.path.join(SCRIPT_DIR, "k33n_m120_alln_certs.json.gz")
+    cert_path = os.path.join(os.path.dirname(SCRIPT_DIR), "certificates", "k33n_m120_alln_certs.json.gz")
+    if not os.path.exists(cert_path):
+        cert_path = os.path.join(SCRIPT_DIR, "k33n_m120_alln_certs.json.gz")
     with gzip.open(cert_path, "rt", encoding="utf-8") as f:
         data = json.load(f)
 
@@ -591,7 +593,7 @@ def main():
     min_diag = min(M_raw[i][i] for i in range(152))
     require(min_diag >= 6, f"Expected diag(M_raw) >= 6, got {min_diag}")
 
-    # Clip off-diagonal to max(1, M_raw) (Lemma 2.3: x_2 >= 1) and diagonal to 6
+    # Clip off-diagonal to max(1, M_raw) (Lemma 2.4: x_2 >= 1) and diagonal to 6
     M1 = [[6 if i == j else (M_raw[i][j] if M_raw[i][j] >= 1 else 1) for j in range(152)] for i in range(152)]
     d152 = [3 - w for w, _, _ in states152]
 

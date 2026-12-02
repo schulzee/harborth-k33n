@@ -1,14 +1,16 @@
-r"""Standalone, zero-dependency, exact-integer verifier for the All-Odd-n K_{3,3,2r+1} X_0 = 5
-Unrestricted-x_1 iocr Theorem (closing 100% of X_0 = 5 for every odd n = 2r + 1 >= 3 with ZERO x_1 cap!).
+r"""Standalone, zero-dependency, exact-integer verifier for the All-Odd-n K_{3,3,2r+1} X_0 >= 7
+Unrestricted-x_1 iocr Theorem (closing 100% of ALL odd X_0 in {7, 9, 11, 13, 15, 17} —
+all 121,670 subsets across all 1,896 Aut(K_{3,3})-orbits — for every odd n = 2r + 1 >= 3 with ZERO x_1 cap!).
 
-Theorem (All-Odd-n Exact iocr Theorem for X_0 = 5, ALL x_1 >= 0):
+Theorem (All-Odd-n Exact iocr Theorem for ALL odd X_0 >= 7, ALL x_1 >= 0):
   Let n = 2r + 1 >= 3 be ANY odd integer, assuming:
     (a) iocr(K_{3,3,2r}) >= H(3, 3, 2r) = 6 r^2 + 1,
     (b) iocr(K_{3,3,2r-1}) >= H(3, 3, 2r - 1) = 6 r^2 - 6 r + 3,
     (c) iocr(K_{6,m}) >= Z(6, m) = 6 floor(m/2) floor((m-1)/2) for all 1 <= m <= 2r + 1 ([SS] Theorem 2),
     (d) iocr(K_{6,3}) >= 6 and Lemma Q (for Lemma 3.2 at n = 2r + 1 >= 3).
-  Let D be ANY drawing of K_{3,3,2r+1} with X_0 = 5 (any of the C(18, 5) = 8,568 weight-5 crossing
-  sets of K_{3,3}), with NO upper bound on x_1(c) (all x_1(c) in {0, 1, ..., 36} allowed!). Then:
+  Let D be ANY drawing of K_{3,3,2r+1} with odd X_0 in {7, 9, 11, 13, 15, 17} (any of the
+  121,670 odd-weight crossing sets of K_{3,3} of weight >= 7), with NO upper bound on x_1(c)
+  (all x_1(c) in {0, 1, ..., 36} allowed!). Then:
       iocr(D) >= H(3, 3, 2r + 1) = 6 r^2 + 6 r + 3.
 
 Proof structure (100% exact Python integers, zero floating-point proof decisions, zero numpy,
@@ -17,11 +19,11 @@ zero SAT, zero third-party imports, passes python3 -O):
   1. Since n = 2r + 1 >= 3, Lemma 3.2 (using (b) and (d)) forces x_2(u, v) >= 1 for all pairs
      {u, v} subset C.
   2. By (c) at m = 2r + 1, X_2 >= Z(6, 2r + 1) = 6 r^2, so Delta := 3 n - X_1 satisfies
-         Delta = X_0 + 1 + (X_2 - 6 r^2) + L >= 6.
-     On 75 of the 144 Aut(K_{3,3})-orbits of weight-5 X_0 sets, exhaustive F_2 enumeration verifies
-     that NO K_{3,3,1} state has x_1 <= 2; hence x_1(c) >= 3 for all c in C, so Delta <= 0 < 6,
-     immediate contradiction (zero matrix bytes needed).
-  3. On each of the remaining 69 active orbits:
+         Delta = X_0 + 1 + (X_2 - 6 r^2) + L >= X_0 + 1 >= 8.
+     On 958 of the 1,896 Aut(K_{3,3})-orbits of weight W in {7, 9, 11, 13, 15, 17}, exhaustive F_2
+     enumeration verifies that NO K_{3,3,1} state has x_1 <= 2; hence x_1(c) >= 3 for all c in C,
+     so Delta <= 0 < 8 <= X_0 + 1, immediate contradiction (zero matrix bytes needed).
+  3. On each of the remaining 938 active orbits:
      Across ALL 2^{28} valid F_2 K_{3,3,1} states (all x_1 in {0, ..., 36}), exact F_2 linear
      algebra on ker(H_1) (dim 28) certifies that all 17 zero-on-X_2 compatibility checks vanish
      identically on every pair of valid states, and s6(x) is a 512-to-1 rank-19 surjection onto
@@ -31,30 +33,31 @@ zero SAT, zero third-party imports, passes python3 -O):
      and for any dual vector v >= d (v_num[u] >= V_DEN * d_u):
        (I1) y^T (M_u - 3 J) y <= 2 X_2(C_K) - (3 (n')^2 - 6 n'),
        (I2) v^T y >= d^T y >= Delta + S_D (where S_D := sum_{c in C_D} (x_1(c) - 3) >= t).
-  4. Tier 1 (pdiag_qge0, 10 orbits, zero matrix bytes, uses (c) on C_D of size t):
-     Off-diag(M_u - 3 J - alpha d d^T) >= 0, P = diag(3 - alpha d_u^2) > 0, alpha > 1/9, and every
+  4. Tier 1 (pdiag_qge0, zero matrix bytes, uses (c) on C_D of size t):
+     Off-diag(M_u - 3 J - alpha d d^T) >= 0, P = diag(3 - alpha d_u^2) > 0, alpha > 1/13, and every
      non-Rule-0 syndrome outside S_{<=3} satisfies rho(s6) := (sum_{a_u > 0} a_u^2 / p_u) / w_min(s6)^2 < alpha.
      By (c) at m = t, Q := 2 X_2(C_D) - (3 t^2 - 6 t) >= 3 (t mod 2) >= 0. Writing
-     2(iocr(D) - H(3, 3, 2r+1)) >= y^T(M_u - 3J)y - 2 sum_{c in C_D} a(c)^T y + Q - 2 Delta + 7:
-     - Case t = 0: >= alpha Delta^2 - 2 Delta + 7 >= 7 - 1/alpha > -2, contradiction.
+     2(iocr(D) - H(3, 3, 2r+1)) >= y^T(M_u - 3J)y - 2 sum_{c in C_D} a(c)^T y + Q - 2 Delta + (2 X_0 - 3)
+     with 2 X_0 - 3 >= 11:
+     - Case t = 0: >= alpha Delta^2 - 2 Delta + 11 >= 11 - 1/alpha > -2, contradiction.
      - Case t >= 1: by weighted averaging over C_D and completing the square in sum a(c)^T y,
-       >= (alpha - rho) S_D^2 + 2 alpha Delta S_D + alpha Delta^2 - 2 Delta + 7 + Q
-       > alpha Delta^2 - 2 Delta + 7 > -2, contradiction.
-  5. Tier 2 (p_cI_gamma, 59 orbits, uses (a) vertex deletion + gamma J):
+       >= (alpha - rho) S_D^2 + 2 alpha Delta S_D + alpha Delta^2 - 2 Delta + 11 + Q
+       > alpha Delta^2 - 2 Delta + 11 > -2, contradiction.
+  5. Tier 2 (p_cI_gamma, uses (a) vertex deletion + gamma J):
      By (a), s(c) := (3 n - 2 - L) - (x_1(c) + d_2(c)) >= 0 for every c in C.
      Each orbit certifies M_u - (3 + gamma) J - alpha v v^T - N = P > c I with N >= 0, gamma > 0,
-     alpha > 7/48, and 4 gamma (48 alpha - 7) >= 1 (which also implies alpha > 1/9 and 2 alpha * 6 - 1 > 3/4 > 0).
-     - Case t = 0: 2 X_2 - (3 n^2 - 6 n) = 2 Delta - 9 - 2 L <= 2 Delta - 9 while
-       y^T(M_u - 3J)y >= gamma n^2 + alpha Delta^2 > alpha Delta^2, and alpha Delta^2 - 2 Delta + 9 > 0.
+     alpha > 9/80, and 4 gamma (80 alpha - 9) >= 1 (which also implies alpha > 1/13 and 2 alpha * 8 - 1 > 4/5 > 0).
+     - Case t = 0: 2 X_2 - (3 n^2 - 6 n) = 2 Delta - 2 X_0 + 1 - 2 L <= 2 Delta - 13 while
+       y^T(M_u - 3J)y >= gamma n^2 + alpha Delta^2 > alpha Delta^2, and alpha Delta^2 - 2 Delta + 13 > 0.
      - Case t >= 1: summing s(c) over C_K directly gives
        y^T(M_u - 3J)y <= Delta + S_D + U_cross + n' - s_K - n' L <= Delta + S_D + U_cross + n'.
-       * Subcase U_cross <= 0: 0 >= -1/(4 gamma) + 49 alpha - 7 > -1/(4 gamma) + 48 alpha - 7 >= 0.
+       * Subcase U_cross <= 0: 0 >= -1/(4 gamma) + 81 alpha - 9 > -1/(4 gamma) + 80 alpha - 9 >= 0.
        * Subcase U_cross > 0: every non-Rule-0 syndrome outside S_core is certified via P >= c I norm
          pre-filter, a sparse integer CS vector on P_int > 0, or a dedicated strictly-SPD (U+1) x (U+1)
-         Schur certificate with 4 gamma_1 (48 alpha_1 - 7) >= 1 and rho_1 := Lam_1 / w_req^2 < 4 alpha_1.
+         Schur certificate with 4 gamma_1 (80 alpha_1 - 9) >= 1 and rho_1 := Lam_1 / w_req^2 < 4 alpha_1.
          Weighted averaging over C_D and completing the square in U_cross yields:
            0 >= (gamma_1 (n')^2 - n') + (alpha_1 - rho_1/4) S_D^2 + (2 alpha_1 Delta - 1) S_D + (alpha_1 Delta^2 - Delta)
-             > -1/(4 gamma_1) + 48 alpha_1 - 7 >= 0, contradiction!
+             > -1/(4 gamma_1) + 80 alpha_1 - 9 >= 0, contradiction!
 
 Note on exact-integer SPD verification (untrusted floating-point oracle with exact-integer acceptance checks):
   An untrusted floating-point Cholesky routine proposes a lower-triangular integer matrix W_int.
@@ -574,26 +577,39 @@ def main():
                 aut_x0_perms.append([x0_idx[canon_pair((me(e1), me(e2)))] for e1, e2 in x0_pks])
     require(len(aut_x0_perms) == 72, "Expected 72 Aut(K_{3,3})")
 
-    seen_w5 = set()
-    canon_orbits = {}
-    for comb in itertools.combinations(range(18), 5):
-        m = 0
-        for c in comb:
-            m |= (1 << c)
-        if m in seen_w5:
-            continue
-        orb_members = set()
-        for perm in aut_x0_perms:
-            m2 = 0
+    all_canon_orbits = []
+    tot_subsets = 0
+    for W in (7, 9, 11, 13, 15, 17):
+        seen_w = set()
+        orbs_w = []
+        for comb in itertools.combinations(range(18), W):
+            m = 0
             for c in comb:
-                m2 |= (1 << perm[c])
-            orb_members.add(m2)
-            seen_w5.add(m2)
-        canon_orbits[min(orb_members)] = len(orb_members)
-    require(len(seen_w5) == 8568 and len(canon_orbits) == 144 and sum(canon_orbits.values()) == 8568,
-            f"Bad W=5 orbit partition: {len(seen_w5)}, {len(canon_orbits)}")
+                m |= (1 << c)
+            if m in seen_w:
+                continue
+            orb_members = set()
+            for perm in aut_x0_perms:
+                m2 = 0
+                for c in comb:
+                    m2 |= (1 << perm[c])
+                orb_members.add(m2)
+                seen_w.add(m2)
+            orbs_w.append((min(orb_members), len(orb_members)))
+        orbs_w.sort()
+        exp_sub = math.comb(18, W)
+        require(len(seen_w) == exp_sub and sum(sz for _, sz in orbs_w) == exp_sub,
+                f"Bad W={W} orbit partition: {len(seen_w)} vs {exp_sub}")
+        tot_subsets += exp_sub
+        for rep_mask, sz in orbs_w:
+            all_canon_orbits.append((W, rep_mask, sz))
+    require(tot_subsets == 121670 and len(all_canon_orbits) == 1896,
+            f"Bad total W>=7 partition: {tot_subsets} subsets, {len(all_canon_orbits)} orbits")
 
-    with gzip.open(os.path.join(SCRIPT_DIR, "k33n_x05_odd_certs.json.gz"), "rt", encoding="utf-8") as f:
+    cert_path = os.path.join(os.path.dirname(SCRIPT_DIR), "certificates", "k33n_x0ge7_odd_certs.json.gz")
+    if not os.path.exists(cert_path):
+        cert_path = os.path.join(SCRIPT_DIR, "k33n_x0ge7_odd_certs.json.gz")
+    with gzip.open(cert_path, "rt", encoding="utf-8") as f:
         data = json.load(f)
     meta = data["meta"]
     DEN = meta["DEN"]
@@ -605,27 +621,19 @@ def main():
             f"Bad DEN/A_DEN/G_DEN/V_DEN: {DEN}, {A_DEN}, {G_DEN}, {V_DEN}")
     scale_g_unit = DEN // G_DEN
 
-    orbits_json = data["orbits"]
-    require(len(orbits_json) == 144, f"Expected 144 orbits, got {len(orbits_json)}")
-    matched = set()
-    for orb in orbits_json:
-        x0_set = [canon_pair((tuple(p[0]), tuple(p[1]))) for p in orb["x0_pairs"]]
-        require(len(x0_set) == 5, "Bad x0_pairs len")
-        idxs = [x0_idx[pk] for pk in x0_set]
-        orb_members = set()
-        for perm in aut_x0_perms:
-            m2 = 0
-            for idx in idxs:
-                m2 |= (1 << perm[idx])
-            orb_members.add(m2)
-        rep = min(orb_members)
-        require(rep in canon_orbits and canon_orbits[rep] == orb["orbit_size"],
-                f"Orbit {orb['orbit_id']} mismatch with W=5 canonical partition")
-        matched.add(rep)
-    require(len(matched) == 144, "Did not match all 144 canonical W=5 orbits")
-    print(f"[2/4 PASS] Certified 2^28-state F_2 bijection (512-to-1, s6->s7, chk=0) & 1-to-1 match of all 144 W=5 orbits (8,568 subsets) in {time.time()-t2:.2f}s.", flush=True)
+    pdiag_by_mask = {}
+    for k, v in data["pdiag_map"].items():
+        mk = int(k)
+        require(mk not in pdiag_by_mask and isinstance(v, int), f"Bad pdiag_map key {k}")
+        pdiag_by_mask[mk] = v
+    pcI_by_mask = {}
+    for rec in data["pcI_certs"]:
+        mk = rec["rep_mask"]
+        require(mk not in pcI_by_mask and mk not in pdiag_by_mask, f"Duplicate/overlapping rep_mask {mk}")
+        pcI_by_mask[mk] = rec
+    print(f"[2/4 PASS] Certified 2^28-state F_2 bijection (512-to-1, s6->s7, chk=0) & exact Aut(K_{{3,3}}) partition of all 121,670 W>=7 subsets into 1,896 canonical orbits in {time.time()-t2:.2f}s.", flush=True)
 
-    # Step 3 & 4: Verify ALL 144 W=5 orbits!
+    # Step 3 & 4: Exhaustively verify ALL 1,896 canonical orbits!
     t3 = time.time()
     B1 = [s for s in range(1 << 19) if dist[s] <= 1]
     B2_only = [s for s in range(1 << 19) if dist[s] == 2]
@@ -638,10 +646,12 @@ def main():
     tot_schur = 0
     tot_coset = 0
     tot_extra_core = 0
+    seen_pdiag = set()
+    seen_pcI = set()
 
-    for orb in orbits_json:
-        oid = orb["orbit_id"]
-        x0_set = [canon_pair((tuple(p[0]), tuple(p[1]))) for p in orb["x0_pairs"]]
+    for W, rep_mask, orb_sz in all_canon_orbits:
+        x0_set = [x0_pks[i] for i in range(18) if (rep_mask >> i) & 1]
+        require(len(x0_set) == W, f"Bad x0_set len for W={W}, mask={rep_mask}")
         syn_h1 = eng.r01_syn
         chk_h1 = eng.r01_chk
         base_syn = eng.r0_syn
@@ -653,94 +663,82 @@ def main():
             p2 = eng.p2_by_key[pk]
             base_syn ^= eng.syn_col[p2]
             base_chk ^= eng.chk_col[p2]
-        require(chk_h1 == 0, f"Orbit {oid} failed odd-parity check")
+        require(chk_h1 == 0, f"Orbit W={W} m={rep_mask} failed odd-parity check")
 
         sts_le2 = [(w, m) for w in range(3) for m in eng.by_w_syn[w][syn_h1]]
-        status = orb["status"]
-        if status == "min_x1_ge_3":
-            require(len(sts_le2) == 0, f"Orbit {oid} marked min_x1_ge_3 but has x_1<=2 states")
+        if len(sts_le2) == 0:
+            require(rep_mask not in pdiag_by_mask and rep_mask not in pcI_by_mask,
+                    f"Inactive orbit W={W} m={rep_mask} unexpectedly has cert")
             cnt_ge3 += 1
             continue
 
-        require(len(sts_le2) > 0, f"Orbit {oid} marked active but has no x_1<=2 states")
         sts_raw = [(tuple((m >> b) & 1 for b in range(36)), w, m)
                    for w in range(4) for m in eng.by_w_syn[w][syn_h1]]
         sts_raw.sort(key=lambda t: t[0])
         x0_state = sts_raw[0][2]
         require((eval_mask(x0_state, eng.bit_chk6) ^ eval_mask(x0_state, eng.bit_chk7) ^ base_chk) == 0,
-                f"Orbit {oid} base pair chk != 0")
+                f"Orbit W={W} m={rep_mask} base pair chk != 0")
 
         cur_syns = [(eval_mask(m, eng.bit_syn6), eval_mask(m, eng.bit_syn7)) for _, _, m in sts_raw]
         cur_x1 = [w for _, w, _ in sts_raw]
 
-        extra_core = orb.get("extra_core", [])
-        for ex_s6, ex_mx1 in extra_core:
-            require(isinstance(ex_s6, int) and 0 <= ex_s6 < (1 << 19) and isinstance(ex_mx1, int) and ex_mx1 >= 4,
-                    f"Orbit {oid} bad extra_core entry")
-            actual_mx1 = exact_min_x1(syn_h1, ex_s6)
-            tot_coset += 1
-            require(actual_mx1 == ex_mx1, f"Orbit {oid} extra_core s6={ex_s6} min_x1={actual_mx1} != {ex_mx1}")
-            ex_s7 = s6_to_s7(syn_h1, ex_s6)
-            require(dist[(ex_s6 ^ ex_s7) ^ base_syn] >= 6, f"Orbit {oid} extra_core self_dist < 6")
-            cur_syns.append((ex_s6, ex_s7))
-            cur_x1.append(ex_mx1)
-            tot_extra_core += 1
-
-        nc = len(cur_syns)
-        M = [[0] * nc for _ in range(nc)]
-        for i in range(nc):
-            s6i = cur_syns[i][0]
-            for j in range(nc):
-                d_ij = dist[(s6i ^ cur_syns[j][1]) ^ base_syn]
-                if i == j:
-                    require(d_ij >= 6, f"Orbit {oid} raw diag < 6")
-                    M[i][i] = 6
-                else:
-                    M[i][j] = 1 if d_ij < 1 else d_ij
-
-        seen_r = {}
-        u_rep = []
-        cls_of = [0] * nc
-        for i in range(nc):
-            key = (tuple(M[i]), cur_x1[i])
-            if key not in seen_r:
-                seen_r[key] = len(u_rep)
-                u_rep.append(i)
-            cls_of[i] = seen_r[key]
-        U = len(u_rep)
-        require(U == orb["U"], f"Orbit {oid} U mismatch: {U} != {orb['U']}")
-        Mu = [[M[u_rep[a]][u_rep[b]] for b in range(U)] for a in range(U)]
-        for i in range(nc):
-            ci = cls_of[i]
-            for j in range(nc):
-                require(M[i][j] == Mu[ci][cls_of[j]], f"Orbit {oid} non-lossless dedup")
-
-        s6_core_to_s7 = {}
-        for s6, s7 in cur_syns:
-            if s6 in s6_core_to_s7:
-                require(s6_core_to_s7[s6] == s7, f"Orbit {oid} inconsistent s7")
-            else:
-                s6_core_to_s7[s6] = s7
-                require(dist[(s6 ^ s7) ^ base_syn] >= 6, f"Orbit {oid} self_dist < 6 on S_core")
-        s6_core_set = set(s6_core_to_s7.keys())
-        s7b_u = [cur_syns[u_rep[u]][1] ^ base_syn for u in range(U)]
-        d_lb = [3 - cur_x1[u_rep[u]] for u in range(U)]
-        a_num = orb["alpha_num"]
-
-        if status == "pdiag_qge0":
+        if rep_mask in pdiag_by_mask:
+            seen_pdiag.add(rep_mask)
             cnt_pdiag += 1
-            require(len(extra_core) == 0, f"Orbit {oid} pdiag_qge0 should have no extra_core")
-            require(isinstance(a_num, int) and 9 * a_num > A_DEN, f"Orbit {oid} pdiag_qge0 alpha <= 1/9")
+            a_num = pdiag_by_mask[rep_mask]
+            require(isinstance(a_num, int) and 13 * a_num > A_DEN,
+                    f"Orbit W={W} m={rep_mask} pdiag_qge0 alpha <= 1/13")
+
+            nc = len(cur_syns)
+            M = [[0] * nc for _ in range(nc)]
+            for i in range(nc):
+                s6i = cur_syns[i][0]
+                for j in range(nc):
+                    d_ij = dist[(s6i ^ cur_syns[j][1]) ^ base_syn]
+                    if i == j:
+                        require(d_ij >= 6, f"Orbit W={W} m={rep_mask} raw diag < 6")
+                        M[i][i] = 6
+                    else:
+                        M[i][j] = 1 if d_ij < 1 else d_ij
+
+            seen_r = {}
+            u_rep = []
+            cls_of = [0] * nc
+            for i in range(nc):
+                key = (tuple(M[i]), cur_x1[i])
+                if key not in seen_r:
+                    seen_r[key] = len(u_rep)
+                    u_rep.append(i)
+                cls_of[i] = seen_r[key]
+            U = len(u_rep)
+            Mu = [[M[u_rep[a]][u_rep[b]] for b in range(U)] for a in range(U)]
+            for i in range(nc):
+                ci = cls_of[i]
+                for j in range(nc):
+                    require(M[i][j] == Mu[ci][cls_of[j]], f"Orbit W={W} m={rep_mask} non-lossless dedup")
+
+            s6_core_to_s7 = {}
+            for s6, s7 in cur_syns:
+                if s6 in s6_core_to_s7:
+                    require(s6_core_to_s7[s6] == s7, f"Orbit W={W} m={rep_mask} inconsistent s7")
+                else:
+                    s6_core_to_s7[s6] = s7
+                    require(dist[(s6 ^ s7) ^ base_syn] >= 6, f"Orbit W={W} m={rep_mask} self_dist < 6")
+            s6_core_set = set(s6_core_to_s7.keys())
+            s7b_u = [cur_syns[u_rep[u]][1] ^ base_syn for u in range(U)]
+            d_lb = [3 - cur_x1[u_rep[u]] for u in range(U)]
+
             p_num = [3 * A_DEN - a_num * d_lb[u] * d_lb[u] for u in range(U)]
             for u in range(U):
-                require(p_num[u] > 0, f"Orbit {oid} pdiag diag <= 0 at {u}")
+                require(p_num[u] > 0, f"Orbit W={W} m={rep_mask} pdiag diag <= 0 at {u}")
                 for w in range(u + 1, U):
                     require(A_DEN * (Mu[u][w] - 3) >= a_num * d_lb[u] * d_lb[w],
-                            f"Orbit {oid} pdiag off-diag < 0 at ({u},{w})")
+                            f"Orbit W={W} m={rep_mask} pdiag off-diag < 0 at ({u},{w})")
             p_lcm = math.lcm(*set(p_num))
             wt = [p_lcm // p_num[u] for u in range(U)]
             a_den_sq = A_DEN * A_DEN
             rhs_base = a_num * p_lcm  # rho < alpha (1*alpha, Q >= 0)!
+
             w_by_s7b = {}
             for u in range(U):
                 s7b = s7b_u[u]
@@ -762,25 +760,84 @@ def main():
                     w_min = exact_min_x1(syn_h1, s6) - 3
                     tot_coset += 1
                     require(w_min >= 2 and lhs_s < rhs_base * w_min * w_min,
-                            f"Orbit {oid} pdiag_qge0 failed on s6={s6} (w_min={w_min})")
+                            f"Orbit W={W} m={rep_mask} pdiag_qge0 failed on s6={s6} (w_min={w_min})")
             continue
 
-        require(status == "p_cI_gamma", f"Orbit {oid} unknown status {status}")
+        require(rep_mask in pcI_by_mask, f"Active orbit W={W} m={rep_mask} missing certificate")
+        seen_pcI.add(rep_mask)
         cnt_pcI += 1
-        g_num = orb["gamma_num"]
-        c_int = orb["c_int"]
-        require(isinstance(a_num, int) and 48 * a_num > 7 * A_DEN, f"Orbit {oid} alpha <= 7/48")
-        require(isinstance(g_num, int) and g_num > 0 and 4 * g_num * (48 * a_num - 7 * A_DEN) >= A_DEN * G_DEN,
-                f"Orbit {oid} fails 4*gamma*(48*alpha - 7) >= 1")
-        require(isinstance(c_int, int) and c_int >= 0, f"Orbit {oid} bad c_int")
-        v_num = orb.get("v_num", [V_DEN * d for d in d_lb])
-        require(len(v_num) == U, f"Orbit {oid} bad v_num len")
+        rec = pcI_by_mask[rep_mask]
+        require(rec["W"] == W, f"Orbit m={rep_mask} W mismatch: {rec['W']} != {W}")
+        tag = f"W{W}_m{rep_mask}"
+
+        extra_core = rec.get("extra_core", [])
+        for ex_s6, ex_mx1 in extra_core:
+            require(isinstance(ex_s6, int) and 0 <= ex_s6 < (1 << 19) and isinstance(ex_mx1, int) and ex_mx1 >= 4,
+                    f"{tag} bad extra_core entry")
+            actual_mx1 = exact_min_x1(syn_h1, ex_s6)
+            tot_coset += 1
+            require(actual_mx1 == ex_mx1, f"{tag} extra_core s6={ex_s6} min_x1={actual_mx1} != {ex_mx1}")
+            ex_s7 = s6_to_s7(syn_h1, ex_s6)
+            require(dist[(ex_s6 ^ ex_s7) ^ base_syn] >= 6, f"{tag} extra_core self_dist < 6")
+            cur_syns.append((ex_s6, ex_s7))
+            cur_x1.append(ex_mx1)
+            tot_extra_core += 1
+
+        nc = len(cur_syns)
+        M = [[0] * nc for _ in range(nc)]
+        for i in range(nc):
+            s6i = cur_syns[i][0]
+            for j in range(nc):
+                d_ij = dist[(s6i ^ cur_syns[j][1]) ^ base_syn]
+                if i == j:
+                    require(d_ij >= 6, f"{tag} raw diag < 6")
+                    M[i][i] = 6
+                else:
+                    M[i][j] = 1 if d_ij < 1 else d_ij
+
+        seen_r = {}
+        u_rep = []
+        cls_of = [0] * nc
+        for i in range(nc):
+            key = (tuple(M[i]), cur_x1[i])
+            if key not in seen_r:
+                seen_r[key] = len(u_rep)
+                u_rep.append(i)
+            cls_of[i] = seen_r[key]
+        U = len(u_rep)
+        require(U == rec["U"], f"{tag} U mismatch: {U} != {rec['U']}")
+        Mu = [[M[u_rep[a]][u_rep[b]] for b in range(U)] for a in range(U)]
+        for i in range(nc):
+            ci = cls_of[i]
+            for j in range(nc):
+                require(M[i][j] == Mu[ci][cls_of[j]], f"{tag} non-lossless dedup")
+
+        s6_core_to_s7 = {}
+        for s6, s7 in cur_syns:
+            if s6 in s6_core_to_s7:
+                require(s6_core_to_s7[s6] == s7, f"{tag} inconsistent s7")
+            else:
+                s6_core_to_s7[s6] = s7
+                require(dist[(s6 ^ s7) ^ base_syn] >= 6, f"{tag} self_dist < 6 on S_core")
+        s6_core_set = set(s6_core_to_s7.keys())
+        s7b_u = [cur_syns[u_rep[u]][1] ^ base_syn for u in range(U)]
+        d_lb = [3 - cur_x1[u_rep[u]] for u in range(U)]
+
+        a_num = rec["alpha_num"]
+        g_num = rec["gamma_num"]
+        c_int = rec["c_int"]
+        require(isinstance(a_num, int) and 80 * a_num > 9 * A_DEN, f"{tag} alpha <= 9/80")
+        require(isinstance(g_num, int) and g_num > 0 and 4 * g_num * (80 * a_num - 9 * A_DEN) >= A_DEN * G_DEN,
+                f"{tag} fails 4*gamma*(80*alpha - 9) >= 1")
+        require(isinstance(c_int, int) and c_int >= 0, f"{tag} bad c_int")
+        v_num = rec.get("v_num", [V_DEN * d for d in d_lb])
+        require(len(v_num) == U, f"{tag} bad v_num len")
         for u in range(U):
             require(isinstance(v_num[u], int) and v_num[u] >= V_DEN * d_lb[u],
-                    f"Orbit {oid} v_num[{u}]={v_num[u]} < {V_DEN * d_lb[u]}")
+                    f"{tag} v_num[{u}]={v_num[u]} < {V_DEN * d_lb[u]}")
 
-        N_triu = orb["N_base_triu"]
-        require(len(N_triu) == U * (U + 1) // 2, f"Orbit {oid} bad N_base_triu len")
+        N_triu = rec["N_base_triu"]
+        require(len(N_triu) == U * (U + 1) // 2, f"{tag} bad N_base_triu len")
         scale_v = (DEN // base_den) * a_num
         g_shift = scale_g_unit * g_num
         P_int = [[0] * U for _ in range(U)]
@@ -789,12 +846,12 @@ def main():
             for j in range(i, U):
                 nij = N_triu[pos]
                 pos += 1
-                require(isinstance(nij, int) and nij >= 0, f"Orbit {oid} negative N_base")
+                require(isinstance(nij, int) and nij >= 0, f"{tag} negative N_base")
                 pij = DEN * (Mu[i][j] - 3) - g_shift - scale_v * v_num[i] * v_num[j] - nij
                 P_int[i][j] = P_int[j][i] = pij
 
         P_rem = [[P_int[i][j] - (c_int if i == j else 0) for j in range(U)] for i in range(U)]
-        verify_exact_int_spd(P_rem, f"x05odd_orb{oid}_base")
+        verify_exact_int_spd(P_rem, f"{tag}_base")
 
         cnt_by_s7b = {}
         for s7b in s7b_u:
@@ -811,23 +868,23 @@ def main():
                 if s not in s6_core_set:
                     n2_acc[s] = n2_acc.get(s, 0) + cnt
 
-        cs_certs = orb["cs_certs"]
+        cs_certs = rec["cs_certs"]
         cs_thresholds = []
         cs_wreqs = []
         for ci, entry in enumerate(cs_certs):
             D_z, w_req, nz = entry
             require(isinstance(D_z, int) and D_z > 0 and isinstance(w_req, int) and w_req >= 1 and len(nz) > 0,
-                    f"Orbit {oid} bad CS {ci}")
+                    f"{tag} bad CS {ci}")
             w_int = [0] * U
             for idx, val in nz:
-                require(isinstance(idx, int) and 0 <= idx < U and isinstance(val, int), f"Bad nz in CS {ci}")
+                require(isinstance(idx, int) and 0 <= idx < U and isinstance(val, int), f"{tag} bad nz in CS {ci}")
                 Prow = P_int[idx]
                 for u in range(U):
                     w_int[u] += val * Prow[u]
             lam_num = sum(val * w_int[idx] for idx, val in nz)
             lam_den = DEN * D_z * D_z
             require(lam_num >= 0 and lam_num * A_DEN < 4 * a_num * (w_req * w_req) * lam_den,
-                    f"Orbit {oid} CS {ci} Lam >= 4*alpha*w_req^2")
+                    f"{tag} CS {ci} Lam >= 4*alpha*w_req^2")
             scale = DEN * D_z
             th = []
             for u in range(U):
@@ -836,9 +893,9 @@ def main():
                     th.append((u, need_m))
             cs_thresholds.append(th)
             cs_wreqs.append(w_req)
-        cs_map = {s: ci for s, ci in orb["cs_map"]}
+        cs_map = {s: ci for s, ci in rec["cs_map"]}
 
-        schur_certs = orb["schur_certs"]
+        schur_certs = rec["schur_certs"]
         schur_set = set()
         for si, sc in enumerate(schur_certs):
             s0 = sc["s6"]
@@ -848,22 +905,22 @@ def main():
             Lam_int = sc["Lam_int"]
             w_int = sc["w_int"]
             N_s_triu = sc["N_int_triu"]
-            require(s0 in n2_acc and s0 not in schur_set, f"Orbit {oid} bad schur s6={s0}")
+            require(s0 in n2_acc and s0 not in schur_set, f"{tag} bad schur s6={s0}")
             schur_set.add(s0)
-            require(isinstance(a_s_num, int) and 48 * a_s_num > 7 * A_DEN, f"Orbit {oid} schur alpha <= 7/48")
-            require(isinstance(g_s_num, int) and g_s_num > 0 and 4 * g_s_num * (48 * a_s_num - 7 * A_DEN) >= A_DEN * G_DEN,
-                    f"Orbit {oid} schur fails 4*gamma*(48*alpha - 7) >= 1")
-            require(isinstance(w_req, int) and w_req >= 1, f"Orbit {oid} bad schur w_req")
+            require(isinstance(a_s_num, int) and 80 * a_s_num > 9 * A_DEN, f"{tag} schur alpha <= 9/80")
+            require(isinstance(g_s_num, int) and g_s_num > 0 and 4 * g_s_num * (80 * a_s_num - 9 * A_DEN) >= A_DEN * G_DEN,
+                    f"{tag} schur fails 4*gamma*(80*alpha - 9) >= 1")
+            require(isinstance(w_req, int) and w_req >= 1, f"{tag} bad schur w_req")
             if w_req >= 2:
                 mx1 = exact_min_x1(syn_h1, s0)
                 tot_coset += 1
-                require(mx1 >= w_req + 3, f"Orbit {oid} schur s6={s0} min_x1={mx1} < {w_req+3}")
-            require(Lam_int * A_DEN < 4 * a_s_num * (w_req * w_req) * DEN, f"Orbit {oid} schur Lam too large")
-            require(len(w_int) == U and len(N_s_triu) == U * (U + 1) // 2, f"Orbit {oid} schur dims")
+                require(mx1 >= w_req + 3, f"{tag} schur s6={s0} min_x1={mx1} < {w_req+3}")
+            require(Lam_int * A_DEN < 4 * a_s_num * (w_req * w_req) * DEN, f"{tag} schur Lam too large")
+            require(len(w_int) == U and len(N_s_triu) == U * (U + 1) // 2, f"{tag} schur dims")
             for u in range(U):
                 du = dist[s0 ^ s7b_u[u]]
                 au = 3 - (1 if du < 1 else du)
-                require(isinstance(w_int[u], int) and w_int[u] >= DEN * au, f"Orbit {oid} schur w < DEN*a")
+                require(isinstance(w_int[u], int) and w_int[u] >= DEN * au, f"{tag} schur w < DEN*a")
             scale_vs = (DEN // base_den) * a_s_num
             g_s_shift = scale_g_unit * g_s_num
             M_big = [[0] * (U + 1) for _ in range(U + 1)]
@@ -872,13 +929,13 @@ def main():
                 for j in range(i, U):
                     nij = N_s_triu[pos]
                     pos += 1
-                    require(isinstance(nij, int) and nij >= 0, f"Orbit {oid} schur N < 0")
+                    require(isinstance(nij, int) and nij >= 0, f"{tag} schur N < 0")
                     pij = DEN * (Mu[i][j] - 3) - g_s_shift - scale_vs * v_num[i] * v_num[j] - nij
                     M_big[i][j] = M_big[j][i] = pij
             for u in range(U):
                 M_big[u][U] = M_big[U][u] = w_int[u]
             M_big[U][U] = Lam_int
-            verify_exact_int_spd(M_big, f"x05odd_orb{oid}_schur_{si}")
+            verify_exact_int_spd(M_big, f"{tag}_schur_{si}")
 
         norm_rhs_base = 4 * a_num * c_int
         norm_lhs_scale = A_DEN * DEN
@@ -894,26 +951,28 @@ def main():
                     continue
             if s6 in schur_set:
                 continue
-            require(s6 in cs_map, f"Orbit {oid} uncovered residual s6={s6}")
+            require(s6 in cs_map, f"{tag} uncovered residual s6={s6}")
             ci = cs_map[s6]
             wr = cs_wreqs[ci]
             if wr >= 2:
                 if w_min_cached is None:
                     w_min_cached = exact_min_x1(syn_h1, s6) - 3
                     tot_coset += 1
-                require(w_min_cached >= wr, f"Orbit {oid} CS s6={s6} w_min={w_min_cached} < {wr}")
+                require(w_min_cached >= wr, f"{tag} CS s6={s6} w_min={w_min_cached} < {wr}")
             for u, need_m in cs_thresholds[ci]:
                 du = dist[s6 ^ s7b_u[u]]
                 mu = 1 if du < 1 else du
-                require(mu >= need_m, f"Orbit {oid} CS {ci} failed on s6={s6}, u={u}")
+                require(mu >= need_m, f"{tag} CS {ci} failed on s6={s6}, u={u}")
 
         tot_cs += len(cs_certs)
         tot_schur += len(schur_certs)
 
-    require(cnt_ge3 + cnt_pdiag + cnt_pcI == 144, "Did not verify all 144 orbits")
-    print(f"[3/4 PASS] Verified ALL 144 W=5 orbits: {cnt_ge3} min_x1>=3 (1-line) + {cnt_pdiag} zero-matrix pdiag_qge0 + {cnt_pcI} p_cI_gamma ({tot_cs} CS + {tot_schur} Schur certs, {tot_extra_core} extra_core, {tot_coset:,} 512-coset checks) in {time.time()-t3:.2f}s.", flush=True)
-    print(f"[4/4 PASS] All 144 W=5 orbits (8,568 subsets x 524,288 syndromes) exhausted with 100% exact-integer acceptance checks!", flush=True)
-    print(f"Q.E.D.!! Under iocr(K_{{3,3,2r}})>=H(3,3,2r), iocr(K_{{3,3,2r-1}})>=H(3,3,2r-1), iocr(K_{{6,m}})>=Z(6,m) (1<=m<=2r+1), iocr(K_{{6,3}})>=6, and Lemma Q: certified iocr(D) >= H(3, 3, 2r+1) = 6r^2 + 6r + 3 for EVERY odd n = 2r + 1 >= 3 and EVERY drawing with X_0 = 5 and ARBITRARY x_1 >= 0 in {time.time()-t_all:.2f}s total!", flush=True)
+    require(cnt_ge3 + cnt_pdiag + cnt_pcI == 1896, "Did not process all 1,896 orbits")
+    require(len(seen_pdiag) == len(pdiag_by_mask) and len(seen_pcI) == len(pcI_by_mask),
+            "Unused certificates in JSON")
+    print(f"[3/4 PASS] Verified ALL 1,896 W>=7 orbits: {cnt_ge3} min_x1>=3 (1-line) + {cnt_pdiag} zero-matrix pdiag_qge0 + {cnt_pcI} p_cI_gamma ({tot_cs} CS + {tot_schur} Schur certs, {tot_extra_core} extra_core, {tot_coset:,} 512-coset checks) in {time.time()-t3:.2f}s.", flush=True)
+    print(f"[4/4 PASS] All 1,896 W>=7 orbits (121,670 subsets x 524,288 syndromes) exhausted with 100% exact-integer acceptance checks!", flush=True)
+    print(f"Q.E.D.!! Under iocr(K_{{3,3,2r}})>=H(3,3,2r), iocr(K_{{3,3,2r-1}})>=H(3,3,2r-1), iocr(K_{{6,m}})>=Z(6,m) (1<=m<=2r+1), iocr(K_{{6,3}})>=6, and Lemma Q: certified iocr(D) >= H(3, 3, 2r+1) = 6r^2 + 6r + 3 for EVERY odd n = 2r + 1 >= 3 and EVERY drawing with odd X_0 in {{7,9,11,13,15,17}} and ARBITRARY x_1 >= 0 in {time.time()-t_all:.2f}s total!", flush=True)
 
 
 if __name__ == "__main__":

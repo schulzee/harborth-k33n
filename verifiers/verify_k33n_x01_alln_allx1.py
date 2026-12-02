@@ -858,7 +858,9 @@ def main():
     U = len(Mu)
     require(U == 1460, f"Expected U=1460, got {U}")
 
-    cert_path = os.path.join(SCRIPT_DIR, "k33n_x01_alln_allx1_certs.json.gz")
+    cert_path = os.path.join(os.path.dirname(SCRIPT_DIR), "certificates", "k33n_x01_alln_allx1_certs.json.gz")
+    if not os.path.exists(cert_path):
+        cert_path = os.path.join(SCRIPT_DIR, "k33n_x01_alln_allx1_certs.json.gz")
     with gzip.open(cert_path, "rt", encoding="utf-8") as f:
         certs = json.load(f)
 

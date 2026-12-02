@@ -5,7 +5,7 @@ Lemma 4.1 (All-n Exact iocr Copositivity for X_0 = 1, x_1 in {2, 3}^n):
   Let n >= 1, and let D be any drawing of K_{3,3,n} with:
     (i)   X_0 = 1 (the unique independent K_{3,3} edge pair with odd crossing parity,
           pinned WLOG by Aut(K_{3,3}) transitivity to ((1, 4), (2, 5))),
-    (ii)  x_2(u, v) >= 1 for all pairs {u, v} subset C (automatically forced by Lemma 3.2
+    (ii)  x_2(u, v) >= 1 for all pairs {u, v} subset C (automatically forced by Lemma 2.4
           for n >= 3 whenever iocr(D) < H(3, 3, n) and iocr(K_{3,3,n-2}) >= H(3, 3, n-2)),
     (iii) x_1(c) in {2, 3} for every c in C (letting k_2 = |{c in C : x_1(c) = 2}|).
   Then:
@@ -410,7 +410,10 @@ class ExactF2Engine:
 
 def main():
     t0 = time.time()
-    with open(os.path.join(SCRIPT_DIR, "k33n_m56_cert.json"), "r", encoding="utf-8") as f:
+    cert_path = os.path.join(os.path.dirname(SCRIPT_DIR), "certificates", "k33n_m56_cert.json")
+    if not os.path.exists(cert_path):
+        cert_path = os.path.join(SCRIPT_DIR, "k33n_m56_cert.json")
+    with open(cert_path, "r", encoding="utf-8") as f:
         cert = json.load(f)
 
     N = cert["N"]

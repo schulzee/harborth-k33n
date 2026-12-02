@@ -1,63 +1,74 @@
-r"""Standalone, zero-dependency, exact-integer verifier for the All-Odd-n K_{3,3,2r+1} X_0 >= 7
+r"""Standalone, zero-dependency, exact-integer verifier for the All-Even-n K_{3,3,2r} X_0 >= 7
 Unrestricted-x_1 iocr Theorem (closing 100% of ALL odd X_0 in {7, 9, 11, 13, 15, 17} —
-all 121,670 subsets across all 1,896 Aut(K_{3,3})-orbits — for every odd n = 2r + 1 >= 3 with ZERO x_1 cap!).
+all 121,670 subsets across all 1,896 Aut(K_{3,3})-orbits — for every even n = 2r >= 4 with ZERO x_1 cap!).
 
-Theorem (All-Odd-n Exact iocr Theorem for ALL odd X_0 >= 7, ALL x_1 >= 0):
-  Let n = 2r + 1 >= 3 be ANY odd integer, assuming:
-    (a) iocr(K_{3,3,2r}) >= H(3, 3, 2r) = 6 r^2 + 1,
-    (b) iocr(K_{3,3,2r-1}) >= H(3, 3, 2r - 1) = 6 r^2 - 6 r + 3,
-    (c) iocr(K_{6,m}) >= Z(6, m) = 6 floor(m/2) floor((m-1)/2) for all 1 <= m <= 2r + 1 ([SS] Theorem 2),
-    (d) iocr(K_{6,3}) >= 6 and Lemma Q (for Lemma 3.2 at n = 2r + 1 >= 3).
-  Let D be ANY drawing of K_{3,3,2r+1} with odd X_0 in {7, 9, 11, 13, 15, 17} (any of the
+Theorem (All-Even-n Exact iocr Theorem for ALL odd X_0 >= 7, ALL x_1 >= 0):
+  Let n = 2r >= 4 be ANY even integer, assuming:
+    (a) iocr(K_{3,3,2r-1}) >= H(3, 3, 2r - 1) = 6 r^2 - 6 r + 3,
+    (b) iocr(K_{3,3,2r-2}) >= H(3, 3, 2r - 2),
+    (c) iocr(K_{6,2r}) >= Z(6, 2r) = 6 r^2 - 6 r  ([SS] Theorem 2),
+    (d) iocr(K_{6,3}) >= 6 and Lemma Q (for Lemma 3.2 at n = 2r >= 4 >= 3).
+  Let D be ANY drawing of K_{3,3,2r} with odd X_0 in {7, 9, 11, 13, 15, 17} (any of the
   121,670 odd-weight crossing sets of K_{3,3} of weight >= 7), with NO upper bound on x_1(c)
   (all x_1(c) in {0, 1, ..., 36} allowed!). Then:
-      iocr(D) >= H(3, 3, 2r + 1) = 6 r^2 + 6 r + 3.
+      iocr(D) >= H(3, 3, 2r) = 6 r^2 + 1.
 
-Proof structure (100% exact Python integers, zero floating-point proof decisions, zero numpy,
-zero SAT, zero third-party imports, passes python3 -O):
-  Assume for contradiction that iocr(D) = 6 r^2 + 6 r + 2 - L with integer L >= 0.
-  1. Since n = 2r + 1 >= 3, Lemma 3.2 (using (b) and (d)) forces x_2(u, v) >= 1 for all pairs
+Proof structure (untrusted floating-point Cholesky oracle with 100% exact-integer acceptance checks,
+zero numpy, zero SAT, zero third-party imports, zero assert statements, passes python3 -O):
+  Assume for contradiction that iocr(D) = 6 r^2 - L with integer L >= 0.
+  1. Since n = 2r >= 4 >= 3, Lemma 3.2 (using (b) and (d)) forces x_2(u, v) >= 1 for all pairs
      {u, v} subset C.
-  2. By (c) at m = 2r + 1, X_2 >= Z(6, 2r + 1) = 6 r^2, so Delta := 3 n - X_1 satisfies
-         Delta = X_0 + 1 + (X_2 - 6 r^2) + L >= X_0 + 1 >= 8.
+  2. By (c), X_2 >= Z(6, 2r) = 6 r^2 - 6 r, so Delta := 6 r - X_1 satisfies
+         Delta = X_0 + (X_2 - Z(6, 2r)) + L >= X_0 >= 7.
      On 958 of the 1,896 Aut(K_{3,3})-orbits of weight W in {7, 9, 11, 13, 15, 17}, exhaustive F_2
      enumeration verifies that NO K_{3,3,1} state has x_1 <= 2; hence x_1(c) >= 3 for all c in C,
-     so Delta <= 0 < 8 <= X_0 + 1, immediate contradiction (zero matrix bytes needed).
+     so Delta <= 0 < 7 <= X_0, immediate contradiction (zero matrix bytes needed).
   3. On each of the remaining 938 active orbits:
-     Across ALL 2^{28} valid F_2 K_{3,3,1} states (all x_1 in {0, ..., 36}), exact F_2 linear
+     By (a), every vertex c in C satisfies
+         x_1(c) + d_2(c) = iocr(D) - iocr(D - c) <= 6 r - 3 - L.
+     Define s(c) := (6 r - 3 - L) - (x_1(c) + d_2(c)) >= 0.
+  4. Across ALL 2^{28} valid F_2 K_{3,3,1} states (all x_1 in {0, ..., 36}), exact F_2 linear
      algebra on ker(H_1) (dim 28) certifies that all 17 zero-on-X_2 compatibility checks vanish
      identically on every pair of valid states, and s6(x) is a 512-to-1 rank-19 surjection onto
      F_2^{19} with ker(s6) subset ker(s7), so s6 uniquely determines s7 across ALL 2^{28} states.
-     Partition C = C_K u C_D by s6(c) in S_core vs s6(c) not in S_core (t = |C_D| >= 0, n' = n - t >= 1).
-     Every c in C_K maps to a deduplicated row of M_u with deficit upper bound d_u = 3 - min_x1(u),
-     and for any dual vector v >= d (v_num[u] >= V_DEN * d_u):
+  5. Let S_core = S_{<=3} u S_extra be the core syndrome set (S_extra = empty on 937 of 938 active
+     orbits, and a tiny verified list of 22 total syndromes — all on the one remaining orbit,
+     W = 7 mask 4903, with exact_min_x1(s6) = m_e = 4 and self-dist >= 6). Partition C = C_K u C_D by s6(c) in S_core
+     vs s6(c) not in S_core, with t = |C_D| >= 0 and n' = |C_K| = 2r - t. Every c in C_D has
+     x_1(c) >= exact_min_x1(s6(c)) >= 4, and since X_1 = 6r - Delta < 6r < 4 * 2r, n' >= 1.
+     Map every c in C_K to a deduplicated row u(c) in {0, ..., U - 1} of M_u with deficit upper bound
+     d_u = 3 - min_x1(u):
+       - For c with x_1(c) <= 3: exact class in M_u, so d_{u(c)} = 3 - x_1(c);
+       - For c with s6(c) in S_{<=3} and x_1(c) >= 4: any row sharing s6(c), so d_{u(c)} >= 0 > -1 >= 3 - x_1(c);
+       - For c with s6(c) in S_extra: exact row of s6(c), where x_1(c) >= exact_min_x1(s6(c)) = m_e => d_{u(c)} = 3 - m_e >= 3 - x_1(c).
+     Since dist[s6 ^ s7(s6) ^ base] >= 6 on every s6 in S_core, the lumped multiplicity vector y in Z_{>=0}^U
+     satisfies:
        (I1) y^T (M_u - 3 J) y <= 2 X_2(C_K) - (3 (n')^2 - 6 n'),
-       (I2) v^T y >= d^T y >= Delta + S_D (where S_D := sum_{c in C_D} (x_1(c) - 3) >= t).
-  4. Tier 1 (pdiag_qge0, zero matrix bytes, uses (c) on C_D of size t):
-     Off-diag(M_u - 3 J - alpha d d^T) >= 0, P = diag(3 - alpha d_u^2) > 0, alpha > 1/13, and every
-     non-Rule-0 syndrome outside S_{<=3} satisfies rho(s6) := (sum_{a_u > 0} a_u^2 / p_u) / w_min(s6)^2 < alpha.
-     By (c) at m = t, Q := 2 X_2(C_D) - (3 t^2 - 6 t) >= 3 (t mod 2) >= 0. Writing
-     2(iocr(D) - H(3, 3, 2r+1)) >= y^T(M_u - 3J)y - 2 sum_{c in C_D} a(c)^T y + Q - 2 Delta + (2 X_0 - 3)
-     with 2 X_0 - 3 >= 11:
-     - Case t = 0: >= alpha Delta^2 - 2 Delta + 11 >= 11 - 1/alpha > -2, contradiction.
-     - Case t >= 1: by weighted averaging over C_D and completing the square in sum a(c)^T y,
-       >= (alpha - rho) S_D^2 + 2 alpha Delta S_D + alpha Delta^2 - 2 Delta + 11 + Q
-       > alpha Delta^2 - 2 Delta + 11 > -2, contradiction.
-  5. Tier 2 (p_cI_gamma, uses (a) vertex deletion + gamma J):
-     By (a), s(c) := (3 n - 2 - L) - (x_1(c) + d_2(c)) >= 0 for every c in C.
-     Each orbit certifies M_u - (3 + gamma) J - alpha v v^T - N = P > c I with N >= 0, gamma > 0,
-     alpha > 9/80, and 4 gamma (80 alpha - 9) >= 1 (which also implies alpha > 1/13 and 2 alpha * 8 - 1 > 4/5 > 0).
-     - Case t = 0: 2 X_2 - (3 n^2 - 6 n) = 2 Delta - 2 X_0 + 1 - 2 L <= 2 Delta - 13 while
-       y^T(M_u - 3J)y >= gamma n^2 + alpha Delta^2 > alpha Delta^2, and alpha Delta^2 - 2 Delta + 13 > 0.
-     - Case t >= 1: summing s(c) over C_K directly gives
-       y^T(M_u - 3J)y <= Delta + S_D + U_cross + n' - s_K - n' L <= Delta + S_D + U_cross + n'.
-       * Subcase U_cross <= 0: 0 >= -1/(4 gamma) + 81 alpha - 9 > -1/(4 gamma) + 80 alpha - 9 >= 0.
-       * Subcase U_cross > 0: every non-Rule-0 syndrome outside S_core is certified via P >= c I norm
-         pre-filter, a sparse integer CS vector on P_int > 0, or a dedicated strictly-SPD (U+1) x (U+1)
-         Schur certificate with 4 gamma_1 (80 alpha_1 - 9) >= 1 and rho_1 := Lam_1 / w_req^2 < 4 alpha_1.
-         Weighted averaging over C_D and completing the square in U_cross yields:
-           0 >= (gamma_1 (n')^2 - n') + (alpha_1 - rho_1/4) S_D^2 + (2 alpha_1 Delta - 1) S_D + (alpha_1 Delta^2 - Delta)
-             > -1/(4 gamma_1) + 80 alpha_1 - 9 >= 0, contradiction!
+       (I2) d^T y >= sum_{c in C_K} (3 - x_1(c)).
+  6. Case t = 0 (C_D = empty): d^T y >= Delta >= X_0 >= 7 and
+     y^T (M_u - 3 J) y <= 2 (X_2 - Z(6, 2r)) = 2 (Delta - X_0 - L) <= 2 Delta - 14.
+     With alpha > 1/7 (every certificate satisfies 7 * alpha_num > A_DEN, in fact alpha >= 3/20),
+         alpha Delta^2 - 2 Delta + 14 >= 14 - 1/alpha > 7 > 0, contradiction.
+  7. Case t >= 1 (C_D != empty):
+     Set S_D := sum_{c in C_D} (x_1(c) - 3) >= t >= 1, s_K := sum_{c in C_K} s(c) >= 0, and
+     U_cross := 3 t n' - E_cross(C_D, C_K). Summing s(c) over C_K directly gives (with 6r - 3t = 3n'):
+       - sum_{c in C_D} a(c)^T y >= U_cross,  a(c)_u := 3 - max(1, dist[s6(c) ^ s7(u) ^ base]),
+       - d^T y >= Delta + S_D > 0,
+       - y^T (M_u - 3 J) y <= 2 X_2(C_K) - (3 (n')^2 - 6 n') = Delta + S_D + U_cross - s_K - n' L <= Delta + S_D + U_cross.
+     - Subcase 7a (U_cross <= 0): alpha (Delta + S_D)^2 <= Delta + S_D, impossible since Delta + S_D >= 8
+       and alpha > 1/7 > 1/8.
+     - Subcase 7b (U_cross > 0): By weighted averaging over C_D with weights w_c = x_1(c) - 3 >= w_min(s6(c)) >= 1,
+       some c* in C_D satisfies a(c*)^T y / w_min(s6(c*)) >= U_cross / S_D > 0.
+       Every non-Rule-0 syndrome s6 not in S_core is directly certified by one of:
+         * Tier 1 (pdiag, 843 orbits): off-diag(M_u - 3 J - alpha d d^T) >= 0, P = diag(3 - alpha d_u^2) > 0,
+           exact integer check sum_{a_u > 0} a_u^2 / p_u < 4 alpha w_min(s6)^2;
+         * Tier 2 (p_cI, 95 orbits): P_int - c_int I > 0 (exact-int SDD SPD) gives norm pre-filter
+           ||a_+||_2^2 / c < 4 alpha w_min(s6)^2, and every residual syndrome is closed by either
+           a sparse integer CS vector z_k on P_int > 0 or a dedicated strictly-SPD (U+1) x (U+1)
+           Schur certificate with alpha_1 > 1/7 and rho = Lam / w_req^2 < 4 alpha_1.
+       Then 0 >= (alpha_1 - rho/4) S_D^2 + (2 alpha_1 Delta - 1) S_D + (alpha_1 Delta^2 - Delta) > 0
+       for all Delta >= 7, S_D >= 1 (since alpha_1 > 1/7 => alpha_1 - rho/4 > 0, 2 alpha_1 Delta - 1 > 1 > 0,
+       alpha_1 Delta^2 - Delta > 0). Contradiction!
 
 Note on exact-integer SPD verification (untrusted floating-point oracle with exact-integer acceptance checks):
   An untrusted floating-point Cholesky routine proposes a lower-triangular integer matrix W_int.
@@ -239,7 +250,7 @@ class ExactF2Engine:
         require(rk1 == 45 and len(H1) == 9, "Bad K_{3,3,1} ranks")
         for g in G1_rows:
             for h in H1:
-                require((g & h).bit_count() % 2 == 0, "G1 * H1^T != 0 mod 2")
+                require((g & h).bit_count() % 2 == 0, "G1 @ H1^T != 0 mod 2")
         rk_h1, _, _ = f2_rref_cols(H1, list(range(P1)))
         require(rk_h1 == 9, "H1 not full rank")
 
@@ -308,7 +319,7 @@ class ExactF2Engine:
         require(rk2 == 84 and len(H2) == 36, "Bad K_{3,3,2} ranks")
         for g in G2_rows:
             for h in H2:
-                require((g & h).bit_count() % 2 == 0, "G2 * H2^T != 0 mod 2")
+                require((g & h).bit_count() % 2 == 0, "G2 @ H2^T != 0 mod 2")
         rk_h2, _, _ = f2_rref_cols(H2, list(range(P2)))
         require(rk_h2 == 36, "H2 not full rank")
 
@@ -437,7 +448,7 @@ def verify_exact_int_spd(M_int, name, scale_S=1000000):
             Wi[j] = -s * inv_d
     W_int = [[int(round(Wf[i][j] * scale_S)) for j in range(i + 1)] for i in range(n)]
 
-    # 100% EXACT PYTHON INTEGER ACCEPTANCE CHECK: G = W_int M_int W_int^T strictly diagonally dominant!
+    # 100% EXACT PYTHON INTEGER ACCEPTANCE CHECK: G = W_int @ M_int @ W_int^T strictly diagonally dominant!
     B = [[0] * n for _ in range(n)]
     for i in range(n):
         Wi = W_int[i]
@@ -484,6 +495,7 @@ def main():
     dist = eng.dist
     xm = [eng.h1_syn_col[pi] for pi, _ in eng.X1_1]
 
+    # Step 2: Certify 2^28-state F_2 bijection + exact 27-bit RREF / 512-coset + all 1,896 W>=7 orbits!
     t2 = time.time()
     pivs_h1 = {}
     ker_h1 = []
@@ -560,6 +572,7 @@ def main():
     def s6_to_s7(syn_h1, s6):
         return eval_mask(base_x_for(syn_h1, s6), eng.bit_syn7)
 
+    # Enumerate ALL 121,670 odd-weight subsets across W in {7, 9, 11, 13, 15, 17} and partition under all 72 Aut(K_{3,3})!
     x0_pks = [pk for _, pk in eng.X0_1]
     x0_idx = {pk: i for i, pk in enumerate(x0_pks)}
     aut_x0_perms = []
@@ -577,7 +590,7 @@ def main():
                 aut_x0_perms.append([x0_idx[canon_pair((me(e1), me(e2)))] for e1, e2 in x0_pks])
     require(len(aut_x0_perms) == 72, "Expected 72 Aut(K_{3,3})")
 
-    all_canon_orbits = []
+    all_canon_orbits = []  # (W, rep_mask, orbit_size)
     tot_subsets = 0
     for W in (7, 9, 11, 13, 15, 17):
         seen_w = set()
@@ -606,17 +619,18 @@ def main():
     require(tot_subsets == 121670 and len(all_canon_orbits) == 1896,
             f"Bad total W>=7 partition: {tot_subsets} subsets, {len(all_canon_orbits)} orbits")
 
-    with gzip.open(os.path.join(SCRIPT_DIR, "k33n_x0ge7_odd_certs.json.gz"), "rt", encoding="utf-8") as f:
+    cert_path = os.path.join(os.path.dirname(SCRIPT_DIR), "certificates", "k33n_x0ge7_all_certs.json.gz")
+    if not os.path.exists(cert_path):
+        cert_path = os.path.join(SCRIPT_DIR, "k33n_x0ge7_all_certs.json.gz")
+    with gzip.open(cert_path, "rt", encoding="utf-8") as f:
         data = json.load(f)
     meta = data["meta"]
     DEN = meta["DEN"]
     A_DEN = meta["A_DEN"]
-    G_DEN = meta["G_DEN"]
     V_DEN = meta["V_DEN"]
     base_den = A_DEN * V_DEN * V_DEN
-    require(V_DEN >= 1 and G_DEN >= 1 and DEN % base_den == 0 and DEN % G_DEN == 0 and DEN > 0,
-            f"Bad DEN/A_DEN/G_DEN/V_DEN: {DEN}, {A_DEN}, {G_DEN}, {V_DEN}")
-    scale_g_unit = DEN // G_DEN
+    require(V_DEN >= 1 and DEN % base_den == 0 and DEN > 0,
+            f"Bad DEN/A_DEN/V_DEN: {DEN}, {A_DEN}, {V_DEN}")
 
     pdiag_by_mask = {}
     for k, v in data["pdiag_map"].items():
@@ -664,11 +678,13 @@ def main():
 
         sts_le2 = [(w, m) for w in range(3) for m in eng.by_w_syn[w][syn_h1]]
         if len(sts_le2) == 0:
+            # Tier 0: min_x1 >= 3 => Delta <= 0 < 7 <= X_0!
             require(rep_mask not in pdiag_by_mask and rep_mask not in pcI_by_mask,
                     f"Inactive orbit W={W} m={rep_mask} unexpectedly has cert")
             cnt_ge3 += 1
             continue
 
+        # Active orbit: enumerate ALL states with x_1 <= 3 in exact canonical order
         sts_raw = [(tuple((m >> b) & 1 for b in range(36)), w, m)
                    for w in range(4) for m in eng.by_w_syn[w][syn_h1]]
         sts_raw.sort(key=lambda t: t[0])
@@ -680,11 +696,12 @@ def main():
         cur_x1 = [w for _, w, _ in sts_raw]
 
         if rep_mask in pdiag_by_mask:
+            # Tier 1: Zero-matrix diagonal certificate P_diag = diag(3 - alpha d_u^2) > 0!
             seen_pdiag.add(rep_mask)
             cnt_pdiag += 1
             a_num = pdiag_by_mask[rep_mask]
-            require(isinstance(a_num, int) and 13 * a_num > A_DEN,
-                    f"Orbit W={W} m={rep_mask} pdiag_qge0 alpha <= 1/13")
+            require(isinstance(a_num, int) and 7 * a_num > A_DEN,
+                    f"Orbit W={W} m={rep_mask} pdiag alpha <= 1/7")
 
             nc = len(cur_syns)
             M = [[0] * nc for _ in range(nc)]
@@ -734,7 +751,7 @@ def main():
             p_lcm = math.lcm(*set(p_num))
             wt = [p_lcm // p_num[u] for u in range(U)]
             a_den_sq = A_DEN * A_DEN
-            rhs_base = a_num * p_lcm  # rho < alpha (1*alpha, Q >= 0)!
+            rhs_base = 4 * a_num * p_lcm
 
             w_by_s7b = {}
             for u in range(U):
@@ -757,9 +774,10 @@ def main():
                     w_min = exact_min_x1(syn_h1, s6) - 3
                     tot_coset += 1
                     require(w_min >= 2 and lhs_s < rhs_base * w_min * w_min,
-                            f"Orbit W={W} m={rep_mask} pdiag_qge0 failed on s6={s6} (w_min={w_min})")
+                            f"Orbit W={W} m={rep_mask} pdiag failed on s6={s6} (w_min={w_min})")
             continue
 
+        # Tier 2: Exact-integer P_int - c_int * I > 0 + sparse CS / Schur certs + optional extra_core
         require(rep_mask in pcI_by_mask, f"Active orbit W={W} m={rep_mask} missing certificate")
         seen_pcI.add(rep_mask)
         cnt_pcI += 1
@@ -821,11 +839,8 @@ def main():
         d_lb = [3 - cur_x1[u_rep[u]] for u in range(U)]
 
         a_num = rec["alpha_num"]
-        g_num = rec["gamma_num"]
         c_int = rec["c_int"]
-        require(isinstance(a_num, int) and 80 * a_num > 9 * A_DEN, f"{tag} alpha <= 9/80")
-        require(isinstance(g_num, int) and g_num > 0 and 4 * g_num * (80 * a_num - 9 * A_DEN) >= A_DEN * G_DEN,
-                f"{tag} fails 4*gamma*(80*alpha - 9) >= 1")
+        require(isinstance(a_num, int) and 7 * a_num > A_DEN, f"{tag} alpha <= 1/7")
         require(isinstance(c_int, int) and c_int >= 0, f"{tag} bad c_int")
         v_num = rec.get("v_num", [V_DEN * d for d in d_lb])
         require(len(v_num) == U, f"{tag} bad v_num len")
@@ -836,7 +851,6 @@ def main():
         N_triu = rec["N_base_triu"]
         require(len(N_triu) == U * (U + 1) // 2, f"{tag} bad N_base_triu len")
         scale_v = (DEN // base_den) * a_num
-        g_shift = scale_g_unit * g_num
         P_int = [[0] * U for _ in range(U)]
         pos = 0
         for i in range(U):
@@ -844,12 +858,13 @@ def main():
                 nij = N_triu[pos]
                 pos += 1
                 require(isinstance(nij, int) and nij >= 0, f"{tag} negative N_base")
-                pij = DEN * (Mu[i][j] - 3) - g_shift - scale_v * v_num[i] * v_num[j] - nij
+                pij = DEN * (Mu[i][j] - 3) - scale_v * v_num[i] * v_num[j] - nij
                 P_int[i][j] = P_int[j][i] = pij
 
         P_rem = [[P_int[i][j] - (c_int if i == j else 0) for j in range(U)] for i in range(U)]
         verify_exact_int_spd(P_rem, f"{tag}_base")
 
+        # Exact inverted accumulator of ||a_+(s6)||_2^2 across ALL non-Rule-0 syndromes s6 not in s6_core_set!
         cnt_by_s7b = {}
         for s7b in s7b_u:
             cnt_by_s7b[s7b] = cnt_by_s7b.get(s7b, 0) + 1
@@ -898,15 +913,12 @@ def main():
             s0 = sc["s6"]
             w_req = sc["w_req"]
             a_s_num = sc["alpha_num"]
-            g_s_num = sc["gamma_num"]
             Lam_int = sc["Lam_int"]
             w_int = sc["w_int"]
             N_s_triu = sc["N_int_triu"]
             require(s0 in n2_acc and s0 not in schur_set, f"{tag} bad schur s6={s0}")
             schur_set.add(s0)
-            require(isinstance(a_s_num, int) and 80 * a_s_num > 9 * A_DEN, f"{tag} schur alpha <= 9/80")
-            require(isinstance(g_s_num, int) and g_s_num > 0 and 4 * g_s_num * (80 * a_s_num - 9 * A_DEN) >= A_DEN * G_DEN,
-                    f"{tag} schur fails 4*gamma*(80*alpha - 9) >= 1")
+            require(isinstance(a_s_num, int) and 7 * a_s_num > A_DEN, f"{tag} schur alpha <= 1/7")
             require(isinstance(w_req, int) and w_req >= 1, f"{tag} bad schur w_req")
             if w_req >= 2:
                 mx1 = exact_min_x1(syn_h1, s0)
@@ -919,7 +931,6 @@ def main():
                 au = 3 - (1 if du < 1 else du)
                 require(isinstance(w_int[u], int) and w_int[u] >= DEN * au, f"{tag} schur w < DEN*a")
             scale_vs = (DEN // base_den) * a_s_num
-            g_s_shift = scale_g_unit * g_s_num
             M_big = [[0] * (U + 1) for _ in range(U + 1)]
             pos = 0
             for i in range(U):
@@ -927,7 +938,7 @@ def main():
                     nij = N_s_triu[pos]
                     pos += 1
                     require(isinstance(nij, int) and nij >= 0, f"{tag} schur N < 0")
-                    pij = DEN * (Mu[i][j] - 3) - g_s_shift - scale_vs * v_num[i] * v_num[j] - nij
+                    pij = DEN * (Mu[i][j] - 3) - scale_vs * v_num[i] * v_num[j] - nij
                     M_big[i][j] = M_big[j][i] = pij
             for u in range(U):
                 M_big[u][U] = M_big[U][u] = w_int[u]
@@ -967,9 +978,9 @@ def main():
     require(cnt_ge3 + cnt_pdiag + cnt_pcI == 1896, "Did not process all 1,896 orbits")
     require(len(seen_pdiag) == len(pdiag_by_mask) and len(seen_pcI) == len(pcI_by_mask),
             "Unused certificates in JSON")
-    print(f"[3/4 PASS] Verified ALL 1,896 W>=7 orbits: {cnt_ge3} min_x1>=3 (1-line) + {cnt_pdiag} zero-matrix pdiag_qge0 + {cnt_pcI} p_cI_gamma ({tot_cs} CS + {tot_schur} Schur certs, {tot_extra_core} extra_core, {tot_coset:,} 512-coset checks) in {time.time()-t3:.2f}s.", flush=True)
+    print(f"[3/4 PASS] Verified ALL 1,896 W>=7 orbits: {cnt_ge3} min_x1>=3 (1-line) + {cnt_pdiag} zero-matrix pdiag + {cnt_pcI} p_cI ({tot_cs} CS + {tot_schur} Schur certs, {tot_extra_core} extra_core, {tot_coset:,} 512-coset checks) in {time.time()-t3:.2f}s.", flush=True)
     print(f"[4/4 PASS] All 1,896 W>=7 orbits (121,670 subsets x 524,288 syndromes) exhausted with 100% exact-integer acceptance checks!", flush=True)
-    print(f"Q.E.D.!! Under iocr(K_{{3,3,2r}})>=H(3,3,2r), iocr(K_{{3,3,2r-1}})>=H(3,3,2r-1), iocr(K_{{6,m}})>=Z(6,m) (1<=m<=2r+1), iocr(K_{{6,3}})>=6, and Lemma Q: certified iocr(D) >= H(3, 3, 2r+1) = 6r^2 + 6r + 3 for EVERY odd n = 2r + 1 >= 3 and EVERY drawing with odd X_0 in {{7,9,11,13,15,17}} and ARBITRARY x_1 >= 0 in {time.time()-t_all:.2f}s total!", flush=True)
+    print(f"Q.E.D.!! Under iocr(K_{{3,3,2r-1}})>=H(3,3,2r-1), iocr(K_{{3,3,2r-2}})>=H(3,3,2r-2), iocr(K_{{6,2r}})>=Z(6,2r), iocr(K_{{6,3}})>=6, and Lemma Q: certified iocr(D) >= H(3, 3, 2r) = 6r^2 + 1 for EVERY even n = 2r >= 4 and EVERY drawing with odd X_0 in {{7,9,11,13,15,17}} and ARBITRARY x_1 >= 0 in {time.time()-t_all:.2f}s total!", flush=True)
 
 
 if __name__ == "__main__":

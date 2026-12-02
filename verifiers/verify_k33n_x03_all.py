@@ -605,7 +605,10 @@ def main():
     require(len(seen_w3) == 816 and len(canon_orbits) == 19 and sum(canon_orbits.values()) == 816,
             f"Bad W=3 orbit partition: {len(seen_w3)}, {len(canon_orbits)}")
 
-    with gzip.open(os.path.join(SCRIPT_DIR, "k33n_x03_all_certs.json.gz"), "rt", encoding="utf-8") as f:
+    cert_path = os.path.join(os.path.dirname(SCRIPT_DIR), "certificates", "k33n_x03_all_certs.json.gz")
+    if not os.path.exists(cert_path):
+        cert_path = os.path.join(SCRIPT_DIR, "k33n_x03_all_certs.json.gz")
+    with gzip.open(cert_path, "rt", encoding="utf-8") as f:
         data = json.load(f)
     meta = data["meta"]
     DEN = meta["DEN"]
