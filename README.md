@@ -8,9 +8,9 @@ Self-contained, exact-integer verification bundle and standalone LaTeX preprint 
 > **Theorem 1.1 (Conditional on Schaefer–Štefankovič 2026 Theorem 2).**
 > Assuming **only** Schaefer and Štefankovič (2026, `arXiv:2611.21516`) Theorem 2 — namely $\mathrm{iocr}(K_{6,m}) = Z(6,m) = 6\lfloor m/2\rfloor \lfloor (m-1)/2\rfloor$ for all integers $m \ge 1$ — every integer $n \ge 1$ satisfies:
 >
-> $$
+> ```math
 > \mathrm{iocr}(K_{3,3,n}) = \mathrm{cr}(K_{3,3,n}) = H(3, 3, n) = 1 + \left\lceil \frac{3n^2}{2} \right\rceil = \begin{cases} 6r^2 + 1 & (n = 2r), \\ 6r^2 + 6r + 3 & (n = 2r + 1). \end{cases}
-> $$
+> ```
 
 ---
 
@@ -33,7 +33,7 @@ All theorem, proposition, and lemma numbers below match `paper_k33n.tex` and `ru
 | # | Result in `paper_k33n.tex` | Verifier Script | Certificate File | Cert Size | Cert SHA-256 (prefix) |
 |---:|---|---|---|---:|---|
 | 1 | Prop. 2.1 & Lemma 2.2 (3-ray UB, $K_{3,3}$ parity, $n{=}1,2$, Lem. Q, $K_{6,3}{\ge}6$) | `verify_k33n_base_lemmas.py` | *(built-in)* | 0 B | — |
-| 2 | Lemma 4.1 (`M56`, $X_0=1, x_1 \in \{2,3\}^n$) | `verify_k33n_m56.py` | `k33n_m56_cert.json` | 18.7 KB | `b2456eb8c3f09e32` |
+| 2 | Lemma 4.1 (`M56`, $X_0=1, x_1 \in \lbrace 2,3\rbrace^n$) | `verify_k33n_m56.py` | `k33n_m56_cert.json` | 18.7 KB | `b2456eb8c3f09e32` |
 | 3 | Theorem 3.1 (`M120`, all-$n$ quad + integer-cut SOS) | `verify_k33n_m120_alln.py` | `k33n_m120_alln_certs.json.gz` | 667.2 KB | `d2717e2eac4522d7` |
 | 4 | Prop. 4.2 (Even step, $X_0=1$, 18 patterns, no $x_1$ cap) | `verify_k33n_x01_even_all.py` | `k33n_x01_even_all_certs.json` | 2.52 MB | `9b0147b8f5f4c915` |
 | 5 | Prop. 4.2 (Even step, $X_0=3$, 19 orbits, no $x_1$ cap) | `verify_k33n_x03_all.py` | `k33n_x03_all_certs.json.gz` | 5.97 MB | `6aab144299c957f3` |
@@ -57,7 +57,7 @@ Additional bundle files:
 
 1. **Zero external inputs beyond Schaefer–Štefankovič (2026) Theorem 2:**
    - **Exact rational geometry + analytic sign-invariance (`verify_k33n_base_lemmas.py`, Proposition 2.1):** Verifies Harborth's 3-ray straight-line drawing `three_line_points((3, 3, n))` in exact `fractions.Fraction` arithmetic for $n = 1,\dots,12$ and checks the non-collinearity intersection points and canonical ray-order templates supporting the analytic all-$n$ upper bound $\mathrm{cr}(K_{3,3,n}) \le H(3, 3, n)$.
-   - **Raw $\mathbb{F}_2$ parity-check + meet-in-the-middle (`verify_k33n_base_lemmas.py`, Lemma 2.2):** Directly certifies odd parity of $K_{3,3}$ ($X_0 \in \{1, 3, \dots, 17\}$), base cases $n = 1, 2$, unrestricted-$X_0$ Lemma Q ($x_1(u) + x_1(v) + x_2(u, v) \ge 6$), and $\mathrm{iocr}(K_{6,3}) = 6$ from raw $\mathbb{F}_2$ Tutte–Wu equations without SAT solvers (and without needing the $524{,}288$-entry BFS table).
+   - **Raw $\mathbb{F}_2$ parity-check + meet-in-the-middle (`verify_k33n_base_lemmas.py`, Lemma 2.2):** Directly certifies odd parity of $K_{3,3}$ ($X_0 \in \lbrace 1, 3, \dots, 17\rbrace$), base cases $n = 1, 2$, unrestricted-$X_0$ Lemma Q ($x_1(u) + x_1(v) + x_2(u, v) \ge 6$), and $\mathrm{iocr}(K_{6,3}) = 6$ from raw $\mathbb{F}_2$ Tutte–Wu equations without SAT solvers (and without needing the $524{,}288$-entry BFS table).
 2. **Finite-state copositivity (`verify_k33n_m56.py` and `verify_k33n_m120_alln.py`):** Rebuild the raw $K_{3,3,1}$ (`45 + 9 = 54`) and $K_{3,3,2}$ (`84 + 36 = 120`) parity-check systems and the exact $524{,}288$-syndrome BFS distance table for their finite state sets ($x_1 \le 3$ and $x_1 \le 4$), certifying exact `Fraction` $LDL^T$ (`M56`) and exact integer Bareiss Sylvester's criterion (`M120`).
 3. **Unrestricted-$x_1$ syndrome-reduction closure across all $2^{17} = 131{,}072$ odd-parity core patterns (all 8 main verifiers):** Each of the eight unrestricted-$x_1$ verifiers rebuilds $G$ and $H$ from raw graph definitions, certifies $G H^T = 0 \pmod 2$ and full rank, certifies all 17 zero-on-$X_2$ compatibility checks vanish identically, certifies the $512$-to-$1$ rank-$19$ syndrome map $s_6 : K_{\mathrm{star}} \to \mathbb{F}_2^{19}$ on the $28$-dimensional homogeneous star kernel $K_{\mathrm{star}} = \ker(H_{1,\mathrm{star}})$ with $\ker(s_6) \subseteq \ker(s_7)$, and builds the exact $524{,}288$-syndrome BFS distance table from scratch.
 4. **Zero floating-point proof trust:** Positive definiteness is certified exclusively in arbitrary-precision Python integers (exact-integer Congruence-SDD $G = W M W^T$ strictly diagonally dominant, exact Bareiss Sylvester's criterion) or exact `fractions.Fraction` $LDL^T$ arithmetic. No script contains `assert` statements or writes temporary files.
