@@ -4,7 +4,15 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage[hidelinks]{hyperref}
+\usepackage[
+  hidelinks,
+  pdftitle={Harborth's Conjecture and the Independent Odd Crossing Number for the Complete Tripartite Graph K(3,3,n)},
+  pdfauthor={Thomas Schulze},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX}
+]{hyperref}
+
+\emergencystretch=3em
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
@@ -29,7 +37,8 @@
 
 \title{\Large\bfseries Harborth's Conjecture and the Independent Odd Crossing Number for the Complete Tripartite Graph $K_{3,3,n}$}
 \author{Thomas Schulze\\
-\small (AI-assisted mathematical research preprint; not yet refereed by a human mathematician; see Section~\ref{sec:verification})}
+\small (AI-assisted mathematical research preprint; not yet refereed by a human mathematician;\\
+\small see Section~\ref{sec:verification})}
 \date{December 2026}
 
 \begin{document}
@@ -43,7 +52,7 @@ We resolve Harborth's conjecture for the entire infinite family of complete trip
 \]
 Second, assuming additionally the bipartite independent odd crossing bound $\iocr(K_{6,m}) \ge Z(6,m)$ for all $m \ge 1$ (which follows from Theorem~2 of Schaefer and \v{S}tefankovi\v{c}, 2026, \texttt{arXiv:2611.21516}), the identical certificates yield the stronger equality $\iocr(K_{3,3,n}) = H(3,3,n)$ for every $n \ge 1$.
 
-Our proof proceeds by strong induction on $n$, combining the raw $\F_2$ Tutte--Wu crossing-parity space with bipartite subdrawing bounds and without any upper bound on per-vertex star crossings $x_1(c) \in \{0,\dots,36\}$. For each fixed odd-parity $K_{3,3}$ core crossing pattern $X_0$, the valid $K_{3,3,1}$ star states form an affine translate of the $28$-dimensional homogeneous kernel $K_{\mathrm{star}} = \ker(H_{1,\mathrm{star}}) \subset \F_2^{36}$. Using an exact $512$-to-$1$ linear syndrome map $s_6 : K_{\mathrm{star}} \to \F_2^{19}$ satisfying $\ker(s_6) \subseteq \ker(s_7)$ across all $2^{28}$ valid star states, together with exact-integer Congruence-SDD positive-definiteness certificates, Monotone Quad Reduction with quadratic integer-cut sum-of-squares, cross-term borrowing, and universal rank-$2$ cross-term cancellation, we exhaust all $2^{17} = 131{,}072$ odd-parity $K_{3,3}$ core crossing patterns across both the even step $2r-1 \to 2r$ and the odd step $2r \to 2r+1$. Every finite lemma and copositivity certificate is verified from scratch by a self-contained pure-Python standard-library bundle (zero SAT solvers, zero \texttt{numpy}, no third-party packages or custom compiled extensions, zero floating-point proof decisions) executing in a few minutes under \texttt{python3 -O -W error}.
+Our proof proceeds by strong induction on $n$, combining the raw $\F_2$ Tutte--Wu crossing-parity space with bipartite subdrawing bounds and without any upper bound on per-vertex star crossings $x_1(c) \in \{0,\dots,36\}$. For each fixed odd-parity $K_{3,3}$ core crossing pattern $X_0$, the valid $K_{3,3,1}$ star states form an affine translate of the $28$-dimensional homogeneous kernel $K_{\mathrm{star}} = \ker(H_{1,\mathrm{star}}) \subset \F_2^{36}$. Using an exact $512$-to-$1$ linear syndrome map $s_6 : K_{\mathrm{star}} \to \F_2^{19}$ satisfying $\ker(s_6) \subseteq \ker(s_7)$ across all $2^{28}$ valid star states, together with exact-integer Congruence-SDD positive-definiteness certificates, Monotone Quad Reduction with quadratic integer-cut sum-of-squares, cross-term borrowing, and universal rank-$2$ cross-term cancellation, we exhaust all $2^{17} = 131{,}072$ odd-parity $K_{3,3}$ core crossing patterns across both the even step $2r-1 \to 2r$ and the odd step $2r \to 2r+1$. Every finite lemma and copositivity certificate is verified from scratch by a self-contained pure-Python standard-library bundle (zero SAT solvers, zero \texttt{numpy}, no third-party packages or custom compiled extensions, zero floating-point proof decisions) executing in a few minutes under \texttt{python3 -B -O -W error}.
 \end{abstract}
 
 %=============================================================================
@@ -77,7 +86,7 @@ Foundational parity theorems for complete multipartite drawings go back to Kleit
   \item Copositive and semidefinite optimization over local crossing-type matrices has strong precedent in the bipartite crossing-number literature (see, e.g.,~\cite{BipSDP}).
   \item Most recently, Schaefer and \v{S}tefankovi\v{c}~\cite{SS} (preprint, November 2026) announced a proof of Zarankiewicz's conjecture in the independent odd crossing setting: $\iocr(K_{m,n}) = \crnum(K_{m,n}) = Z(m,n)$ for all $m, n \ge 1$ (\cite[Theorem~2]{SS}), and asked in Section~10 about extending these methods to complete multipartite graphs.
 \end{itemize}
-To the best of our knowledge, no proof of $\crnum(K_{3,3,n}) = H(3,3,n)$ or $\iocr(K_{3,3,n}) = H(3,3,n)$ for all $n \ge 1$ has appeared in the literature.
+Based on the available abstracts and secondary summaries in \texttt{Zbl 1060.05026}, \texttt{Zbl 1562.05263}, and~\cite{Sch} (we have not directly inspected the primary full texts of~\cite{Ho04} or~\cite{Ouy25}), no unconditional proof of $\crnum(K_{3,3,n}) = H(3,3,n)$ or proof of $\iocr(K_{3,3,n}) = H(3,3,n)$ for all $n \ge 1$ is recorded there; in any event, the present work provides a self-contained, fully machine-verifiable proof for all $n \ge 1$.
 
 \subsection{Main result}
 \begin{theorem}[Master Theorem]
@@ -104,7 +113,7 @@ To the best of our knowledge, no proof of $\crnum(K_{3,3,n}) = H(3,3,n)$ or $\io
 \end{theorem}
 
 \begin{remark}[Scope and dependencies]
-Part~\textup{(a)} of Theorem~\ref{thm:master} has \emph{no} dependence on any unrefereed or 2026 preprint: its sole external classical inputs are Kleitman~\cite{Kle} ($\crnum(K_{6,m}) = Z(6,m)$ for all $m \ge 1$) and Tutte's crossing-parity invariance~\cite{Tut}. Only the stronger independent odd crossing number statement in Part~\textup{(b)} invokes~\eqref{eq:ss-input} (from~\cite[Theorem~2]{SS}). Every other ingredient---including the analytic straight-line upper construction for all $n \ge 1$, the odd-parity invariance of $K_{3,3}$, the base cases $n \in \{1,2\}$, the unrestricted-$X_0$ pair inequality (Lemma~Q), $\iocr(K_{6,3}) = 6$, the pair-positivity reduction, and all finite-state copositivity and syndrome-reduction certificates across all $2^{17} = 131{,}072$ odd-parity $K_{3,3}$ crossing patterns---is proved directly in this paper and independently checked by exact integer and rational arithmetic in our standalone pure-Python verification bundle (Section~\ref{sec:verification}). We also note that Ouyang and Huang~\cite{OH14} study the crossing number of the Cartesian product $K_{3,3} \mathbin{\square} S_n$ in terms of $\crnum(K_{3,3,n})$ (primary Chinese full text not independently verified here).
+Part~\textup{(a)} of Theorem~\ref{thm:master} has \emph{no} dependence on any unrefereed or 2026 preprint: its sole external classical inputs are Kleitman~\cite{Kle} ($\crnum(K_{6,m}) = Z(6,m)$ for all $m \ge 1$) and Tutte's crossing-parity invariance~\cite{Tut}. Only the stronger independent odd crossing number statement in Part~\textup{(b)} invokes~\eqref{eq:ss-input} (from~\cite[Theorem~2]{SS}; note that by the same $6 \to 5$ deletion-counting identity of Lemma~\ref{lem:kleitman} applied to independent odd crossings,~\eqref{eq:ss-input} already follows from the weaker hypothesis $\iocr(K_{5,m}) \ge Z(5,m)$ for all $m \ge 1$). Every other ingredient---including the analytic straight-line upper construction for all $n \ge 1$, the odd-parity invariance of $K_{3,3}$, the base cases $n \in \{1,2\}$, the unrestricted-$X_0$ pair inequality (Lemma~Q), $\iocr(K_{6,3}) = 6$, the pair-positivity reduction, and all finite-state copositivity and syndrome-reduction certificates across all $2^{17} = 131{,}072$ odd-parity $K_{3,3}$ crossing patterns---is proved directly in this paper and independently checked by exact integer and rational arithmetic in our standalone pure-Python verification bundle (Section~\ref{sec:verification}). We also note that Ouyang and Huang~\cite{OH14} study the crossing number of the Cartesian product $K_{3,3} \mathbin{\square} S_n$ in terms of $\crnum(K_{3,3,n})$ (primary Chinese full text not independently verified here).
 \end{remark}
 
 %=============================================================================
@@ -225,7 +234,7 @@ The following hold unconditionally over the raw $\F_2$ Tutte--Wu affine parity s
 Each item is certified directly in exact $\F_2$ linear algebra (no SAT solver) by the base verifier \texttt{verify\_k33n\_base\_lemmas.py}:
 \begin{enumerate}
   \item For $K_{3,3}$, $P = 18$, $\rk(G) = 17$, and the unique nonzero parity-check vector $h \in \F_2^{18}$ is the all-ones vector with $\langle h, r_0 \rangle = 1 \pmod 2$.
-  \item For $K_{3,3,1}$, $P = 54$, $\rk(G) = 45$, $\rk(H_1) = 9$. Exhaustive check of all $\binom{54}{0} + \binom{54}{1} + \binom{54}{2} = 1{,}486$ vectors of weight $\le 2$ finds $0$ solutions to $H_1 y = H_1 r_0$; Proposition~\ref{prop:upper} supplies a weight-$3$ witness.
+  \item For $K_{3,3,1}$, $P = 54$, $\rk(G) = 45$, $\rk(H_1) = 9$. Exact meet-in-the-middle covering all $\binom{54}{0} + \binom{54}{1} + \binom{54}{2} = 1{,}486$ vectors of weight $\le 2$ (splitting into $55$ left and $55$ right syndromes of weight $\le 1$) finds $0$ solutions to $H_1 y = H_1 r_0$; Proposition~\ref{prop:upper} supplies a weight-$3$ witness.
   \item For $K_{3,3,2}$, $P = 120$, $\rk(G) = 84$, $\rk(H_2) = 36$. Performing $\F_2$ row reduction on the $18$ columns of $X_0$ (rank $18$) produces an $18$-row $X_0$-free parity-check matrix $H_{12}$ supported solely on the $102$ columns of $X_1 \cup X_2$. Exact meet-in-the-middle (splitting any subset of size $\le 5$ into disjoint left weight $\le 2$ and right weight $\le 3$: $5{,}254$ left syndromes vs.\ $176{,}954$ right queries) certifies $0$ solutions to $H_{12} y_{12} = H_{12} r_0$ of weight $\le 5$. Thus $X_1 + X_2 \ge 6$ for every drawing of $K_{3,3,2}$, and $X_0 \ge 1$ yields $\iocr(K_{3,3,2}) \ge 7$ (matched by Proposition~\ref{prop:upper}).
   \item For $K_{6,3}$, $P = 90$, $\rk(G) = 80$, $\rk(H) = 10$. Exact meet-in-the-middle ($4{,}096$ left syndromes of weight $\le 2$ vs.\ $121{,}576$ right queries of weight $\le 3$) certifies $0$ solutions of weight $\le 5$, while $r_0$ has weight $6$. \qedhere
 \end{enumerate}
@@ -297,7 +306,7 @@ where $A$ is a rational symmetric matrix and $\mathrm{DEN} \in \Z_{>0}$. Zero fl
     G_{ii} > \sum_{j \ne i} |G_{ij}| \qquad \text{for all } i = 0,\dots,m-1.
   \]
   By the elementary identity $x^T G x = \sum_i \bigl(G_{ii} - \sum_{j \ne i} |G_{ij}|\bigr) x_i^2 + \sum_{i < j} |G_{ij}| (x_i + \operatorname{sgn}(G_{ij}) x_j)^2 > 0$ for all $x \ne 0$, $G$ is strictly positive definite, forcing $W$ invertible and $M \succ 0$.
-  \item \textbf{Kernel-bearing PSD:} When $M$ has a known exact-integer nullspace spanned by columns of $K^T$ (such as the disjoint $4$-element Harborth quads $Q_m$ at $X_0 = 1$, where $K[:, R] = I_k$ on a set of $k$ pivot coordinates $R$ with complement $F$), the verifier checks $M K^T = 0$ identically in $\Z$ and certifies $M[F, F] \succ 0$ via Congruence-SDD or exact Bareiss Sylvester's criterion; subtracting pivot multiples maps any $z$ to $\tilde{z}$ supported on $F$ with $z^T M z = \tilde{z}_F^T M[F, F] \tilde{z}_F \ge 0$.
+  \item \textbf{Kernel-bearing PSD:} When $M$ has a known exact-integer nullspace spanned by columns of $K^T$ (such as the pivot-disjoint $4$-element Harborth quads $Q_m$ at $X_0 = 1$, where $K[:, R] = I_k$ on a set of $k$ pivot coordinates $R$ with complement $F$---pairwise disjoint for \texttt{M120} and \texttt{M268}, and pivot-disjoint for all $28$ quads of \texttt{M1460}), the verifier checks $M K^T = 0$ identically in $\Z$ and certifies $M[F, F] \succ 0$ via Congruence-SDD or exact Bareiss Sylvester's criterion; subtracting pivot multiples maps any $z$ to $\tilde{z}$ supported on $F$ with $z^T M z = \tilde{z}_F^T M[F, F] \tilde{z}_F \ge 0$.
   \item \textbf{Exact rational $LDL^T$ and Bareiss Sylvester's criterion:} For smaller matrices (\texttt{M56} and \texttt{M120}), exact \texttt{fractions.Fraction} $LDL^T$ pivots or exact integer Bareiss leading principal minors directly certify $M \succ 0$.
 \end{enumerate}
 
@@ -330,10 +339,10 @@ Setting $S_{w, t_A t_B} := \{S : \|S\|_1 = w,\; (t_A(S), t_B(S)) = (t_A, t_B)\}$
 
 \begin{theorem}[Monotone Quad Reduction and Shifted Integer-Cut SOS on \texttt{M120}]
 \label{thm:m120}
-Let $n \ge 1$ be any integer (even or odd), and let $D$ be any drawing of $K_{3,3,n}$ with $X_0 = 1$ (pinned WLOG to $((1,4),(2,5))$), $x_2(u,v) \ge 1$ for all $\{u,v\} \subset C$ (when $n \ge 3$), and every $c \in C$ lying in the $152$ exact $K_{3,3,1}$ states $S_2 \cup S_{3,01} \cup S_{3,10} \cup S_{4,11}$ (deduplicated to $U = 120$ classes, matrix $M_{120}$, $A := M_{120} - 3J$). Then $\iocr(D) \ge H(3,3,n)$ with no induction on $n$ and no external $K_{6,n}$ bound (verified in \textup{\texttt{verify\_k33n\_m120\_alln.py}}).
+Let $n \ge 1$ be any integer (even or odd), and let $D$ be any drawing of $K_{3,3,n}$ with $X_0 = 1$ (pinned WLOG to $((1,4),(2,5))$), $x_2(u,v) \ge 1$ for all $\{u,v\} \subset C$ (when $n \ge 3$), and every $c \in C$ lying in the $152$ exact $K_{3,3,1}$ states $S_2 \cup S_{3,01} \cup S_{3,10} \cup S_{4,11}$ (deduplicated to $U = 120$ classes, matrix $M_{120}$, $A := M_{120} - 3J$). Then $\iocr(D) \ge H(3,3,n)$ with no external $K_{6,n}$ bound and no additional induction on $n$ beyond the assumed hypothesis $x_2(u,v) \ge 1$ for $n \ge 3$ (supplied in our global induction by Lemma~\ref{lem:pairpos}; verified in \textup{\texttt{verify\_k33n\_m120\_alln.py}}).
 \end{theorem}
 
-\begin{proof}[Proof outline]
+\begin{proof}
 For $n \in \{1,2\}$ this is Lemma~\ref{lem:base}. For $n \ge 3$, $2(\iocr(D) - H(3,3,n)) \ge y^T A y - 2\Delta - \one_{2 \nmid n}$ is an even integer, so it suffices to prove $y^T A y > 2\Delta - 1$ for odd $n$ and $y^T A y > 2\Delta - 2$ for even $n$. First, an upgraded homogeneous exact-integer Bareiss certificate ($\mathrm{DEN} = 10{,}000$, $116$ positive minors, $4$-quad kernel $Q_0,\dots,Q_3$) certifies $y^T A y \ge \frac{3}{5}(v^T y)^2 \ge \frac{3}{5}\Delta^2$ for $\Delta > 0$, closing all even $n$ and all odd $n$ with $\Delta \le 0$ or $\Delta \ge 3$. Second, direct exact-integer checks confirm $(A \one_{Q_m})_u \ge 0$ for all $u \in \{0,\dots,119\}$ and $d^T \one_{Q_m} = 0$ for $m = 0,\dots,3$. Peeling $y = \tilde{y} + \sum_{m=0}^3 c_m \one_{Q_m}$ ($c_m = \min_{u \in Q_m} y_u \in \Z_{\ge 0}$) yields $\tilde{y} \in \Z_{\ge 0}^{120}$ with $d^T \tilde{y} = \Delta$, $\min_{u \in Q_m} \tilde{y}_u = 0$ for all $m$, and $y^T A y \ge \tilde{y}^T A \tilde{y}$. Splitting by support in $S_2$ and zeroed quad coordinates reduces $\Delta = 1$ to $15$ cases ($5$ $\Z_2 \times \Z_2$-orbits) and $\Delta = 2$ to $108$ cases ($34$ orbits). Writing $\tilde{y} = y_0 + z$ ($z \in \Z_{\ge 0}^k$, $d_k^T z = 0$) and lifting $x_{\mathrm{lift}} = [1; z]$ to $(k+1) \times (k+1)$ matrix $H_0$, exact Bareiss certificates ($4{,}563$ positive minors across all $39$ orbits) verify
 \[
   \mathrm{DEN}\, H_0 - B_{\mathrm{num}} E_{00} = P_{\mathrm{int}} + N_{\mathrm{int}}
@@ -348,7 +357,7 @@ with $P_{\mathrm{int}} \succeq 0$, $N_{\mathrm{int}} \ge 0$, $c_{\mathrm{int}} \
 Let $n \ge 1$ be any integer (both even and odd), and let $D$ be a drawing of $K_{3,3,n}$ with $X_0 = 1$ and arbitrary $x_1(c) \in \{2,\dots,36\}$. Assume that $D$ satisfies~\textup{(P2)} (specifically $X_2(C) \ge Z(6,n)$ and $X_2(C_D) \ge Z(6,|C_D|)$) together with $x_2(u,v) \ge 1$ for all $\{u,v\} \subset C$ when $n \ge 3$. Then $\iocr(D) \ge H(3,3,n)$ (with \emph{zero} $K_{3,3,n-1}$ deletion hypothesis).
 \end{theorem}
 
-\begin{proof}[Proof outline]
+\begin{proof}
 For $n \in \{1,2\}$ this is Lemma~\ref{lem:base}. Suppose $n \ge 3$ and $\iocr(D) < H(3,3,n)$. By~\textup{(P2)} on $C$, $\Delta = 3n - X_1 \ge 1$ (even $n$) or $\ge 2$ (odd $n$). Take $\mathcal{S}_{\mathrm{core}} = \mathcal{S}_{\le 5}$ ($1{,}238$ syndromes, $1{,}960$ states deduplicating to $M_{1460}$). Every $c_j^* \in C_D$ has $s_j := x_1(c_j^*) - 3 \ge 3$, $S := \sum_{j=1}^t s_j \ge 3t$, and $Q := 2X_2(C_D) - (3t^2 - 6t) \ge 3(t \bmod 2) \ge 0$ by~\textup{(P2)} on $C_D$ (with $Q = 0$ at $t = 0$). Under the $\Z_2 \times \Z_2$ stabilizer of the pinned pair $((1,4),(2,5))$, the master certificate \texttt{cert\_P1} ($\mathrm{DEN}_1 = 12{,}800{,}000$) verifies $A_{45} := M_{1460} - 3J - \frac{9}{20} v v^T = (P_1 + N_1)/\mathrm{DEN}_1$ with $N_1 \ge 0$, exact $28$-dim Harborth-quad kernel, and all $4$ free blocks certified SPD by Congruence-SDD.
 \begin{itemize}
   \item \emph{Case $t = 0$:} $2(\iocr(D) - H) \ge \frac{9}{20}(v^T y)^2 - 2\Delta - \one_{2 \nmid n}$, which strictly exceeds $-2$ whenever some $x_1(c) \ge 6$ ($v^T y \ge \Delta + 2$), whenever $\Delta \ge 4$, or whenever $\Delta \in \{1,2,3\}$ with $k_{4,00} + k_5 \ge 1$ ($v^T y \ge \Delta + 27/20$). The sole remaining subcase ($\Delta \in \{1,2,3\}$, $k_{4,00} = k_5 = 0$, all $x_1 \le 5$) is closed for every even and odd $n \ge 1$ by Theorem~\ref{thm:m120}.
@@ -375,20 +384,24 @@ For $n \in \{1,2\}$ this is Lemma~\ref{lem:base}. Suppose $n \ge 3$ and $\iocr(D
 Let $n = 2r + 1 \ge 3$ be odd, and let $D$ be a drawing of $K_{3,3,2r+1}$ with $X_0 = 3$ (all $816$ patterns / $19$ orbits) and arbitrary $x_1(c) \in \{0,\dots,36\}$. Assume that $D$ satisfies~\textup{(P1)} and $X_2(C) \ge Z(6, 2r+1)$ (part of~\textup{(P2)}; no $X_2(T)$ bound for $T \subsetneq C$ is needed). Then $\iocr(D) \ge H(3,3,2r+1)$.
 \end{theorem}
 
-\begin{proof}[Proof outline]
-Suppose $\iocr(D) = 6r^2 + 6r + 2 - L$ ($L \ge 0$). Lemma~\ref{lem:pairpos} gives $x_2 \ge 1$ on this hypothetical counterexample, and $X_2(C) \ge Z(6,2r+1)$ gives $\Delta = 3n - X_1 \ge 4$. On $9$ of the $19$ orbits, exhaustive $\F_2$ enumeration certifies $\min x_1 \ge 3$, so $\Delta \le 0 < 4$, immediate contradiction. On the $10$ active orbits, deleting $c \in C$ against $\iocr(D - c) \ge 6r^2 + 1$ from~\textup{(P1)} gives nonnegative vertex slack $s(c) := (3n - 2 - L) - (x_1(c) + d_2(c)) \ge 0$. Summing $s(c)$ over $C_K$ cancels all $3nn'$ terms and yields
+\begin{proof}
+Suppose $\iocr(D) = 6r^2 + 6r + 2 - L$ ($L \ge 0$). Lemma~\ref{lem:pairpos} gives $x_2 \ge 1$ on this hypothetical counterexample, and $X_2(C) \ge Z(6,2r+1) = 6r^2$ gives $\Delta = 3n - X_1 \ge 4$. On $9$ of the $19$ orbits, exhaustive $\F_2$ enumeration certifies $\min x_1 \ge 3$, so $\Delta \le 0 < 4$, immediate contradiction. On each of the $10$ active orbits, exact-integer Congruence-SDD certifies $M_u - 3J - \frac{1}{12}(\one d^T + d \one^T) - \alpha v v^T - N = P \succ c I$ with integer $c \ge 0$ ($c > 0$ on $9$ orbits and $c = 0$, i.e.\ plain SPD, on $1$ orbit closed directly by CS/Schur certificates) and exact rational $\alpha > 1/5$, extracting
 \[
-  y^T (M_u - 3J) y \le \Delta + S_D + U_{\mathrm{cross}} + n' - s_K - n' L \le \Delta + S_D + U_{\mathrm{cross}} + n',
+  \frac{1}{12} y^T (\one d^T + d \one^T) y = \frac{1}{6} n' (d^T y) \ge \frac{1}{6} n' (\Delta + S_D).
 \]
-where $U_{\mathrm{cross}} := 3tn' - E_{\mathrm{cross}}(C_D, C_K)$. Subtracting the rank-$2$ cross-term $\frac{1}{12}(\one d^T + d \one^T)$ from $M_u - 3J$ extracts
-\[
-  \frac{1}{12} y^T (\one d^T + d \one^T) y = \frac{1}{6} n' (d^T y) \ge \frac{1}{6} n' (\Delta + S_D) \ge n'
-\]
-whenever $t \ge 1$ (since $\Delta \ge 4$ and $S_D \ge 2t \ge 2 \implies \Delta + S_D \ge 6$), canceling the odd-step $+n'$ slack term identically! Exact-integer Congruence-SDD certifies $M_u - 3J - \frac{1}{12}(\one d^T + d \one^T) - \alpha v v^T - N = P \succ c I$ with $\alpha > 1/5$ across all $10$ active orbits (with $25$ coset-verified $\mathcal{S}_{\mathrm{extra}}$ syndromes absorbed into the core, $12{,}918$ sparse CS vectors, and $28$ dedicated Schur certificates establishing $\rho_1 = \Lambda_1 / w_{\mathrm{req}}^2 < 4\alpha_1$), producing the strict contradiction
-\[
-  0 \ge \Bigl(\frac{\Delta + S_D}{6} - 1\Bigr) n' + \Bigl(\alpha_1 - \frac{\rho_1}{4}\Bigr) S_D^2 + (2\alpha_1 \Delta - 1) S_D + (\alpha_1 \Delta^2 - \Delta) > 0
-\]
-for all $\Delta \ge 4$, $S_D \ge 2$ (and similarly at $t = 0$ and $U_{\mathrm{cross}} \le 0$).
+We split by $t = |C_D|$ (full case-tree details in Appendix~\ref{app:chains}):
+\begin{itemize}
+  \item \emph{Case $t = 0$ ($C_K = C$, $n' = n$, $S_D = 0$, $\Delta \ge 4$):} The exact global count gives $Y := 2X_2(C) - (3n^2 - 6n) = 2(X_2 - 6r^2) + 3 = 2\Delta - 5 - 2L \le 2\Delta - 5$, while $y^T(M_u - 3J)y \ge \frac{1}{6}n\Delta + \alpha\Delta^2 > \alpha\Delta^2$. Since $\alpha > 1/5$, $\alpha\Delta^2 - 2\Delta + 5 \ge 5 - 1/\alpha > 0$, contradicting $y^T(M_u - 3J)y \le Y$.
+  \item \emph{Case $t \ge 1$ ($\Delta \ge 4$, $S_D \ge 2t \ge 2$, $\Delta + S_D \ge 6$):} Deleting $c \in C$ against $\iocr(D - c) \ge 6r^2 + 1$ from~\textup{(P1)} gives nonnegative vertex slack $s(c) := (3n - 2 - L) - (x_1(c) + d_2(c)) \ge 0$; summing $s(c)$ over $C_K$ cancels all $3nn'$ terms and yields
+  \[
+    y^T (M_u - 3J) y \le Y = \Delta + S_D + U_{\mathrm{cross}} + n' - s_K - n' L \le \Delta + S_D + U_{\mathrm{cross}} + n',
+  \]
+  where $U_{\mathrm{cross}} := 3tn' - E_{\mathrm{cross}}(C_D, C_K)$. Here $\frac{1}{6}n'(\Delta + S_D) \ge n'$ cancels the odd-step $+n'$ term identically. If $U_{\mathrm{cross}} \le 0$, then $0 \ge (\frac{\Delta + S_D}{6} - 1)n' + \alpha(\Delta + S_D)^2 - (\Delta + S_D) \ge 36\alpha - 6 > 6/5 > 0$, contradiction. If $U_{\mathrm{cross}} > 0$, weighted averaging over $C_D$ (Appendix~\ref{app:chains}) picks $c^* \in C_D$ with $a(c^*)^T y / w_{\min}(s_6(c^*)) \ge U_{\mathrm{cross}} / S_D > 0$; across all $10$ active orbits ($25$ coset-verified $\mathcal{S}_{\mathrm{extra}}$ syndromes absorbed into the core, $12{,}918$ sparse CS vectors, and $28$ dedicated Schur certificates) every non-Rule-$0$ outside syndrome satisfies $\alpha_1 > 1/5$ and $\rho_1 = \Lambda_1 / w_{\mathrm{req}}^2 < 4\alpha_1$, giving the strict contradiction
+  \[
+    0 \ge \Bigl(\frac{\Delta + S_D}{6} - 1\Bigr) n' + \Bigl(\alpha_1 - \frac{\rho_1}{4}\Bigr) S_D^2 + (2\alpha_1 \Delta - 1) S_D + (\alpha_1 \Delta^2 - \Delta) > 32\alpha_1 - 6 > \frac{2}{5} > 0
+  \]
+  for all $\Delta \ge 4$, $S_D \ge 2$. \qedhere
+\end{itemize}
 \end{proof}
 
 \begin{theorem}[Odd-Step Unrestricted-$x_1$ Closure at $X_0 = 5$ and $X_0 \ge 7$ via 3-Tier Hybrid; \texttt{verify\_k33n\_x05\_odd\_all.py}, \texttt{verify\_k33n\_x0ge7\_odd\_all.py}]
@@ -396,12 +409,21 @@ for all $\Delta \ge 4$, $S_D \ge 2$ (and similarly at $t = 0$ and $U_{\mathrm{cr
 Let $n = 2r + 1 \ge 3$ be odd, and let $D$ be a drawing of $K_{3,3,2r+1}$ with odd $X_0 \in \{5,7,9,11,13,15,17\}$ (all $130{,}238$ patterns across $2{,}040$ orbits) and arbitrary $x_1(c) \in \{0,\dots,36\}$. Assume that $D$ satisfies~\textup{(P1)} and~\textup{(P2)} (specifically $X_2(C) \ge Z(6, 2r+1)$ and, in Tier~1, $X_2(C_D) \ge Z(6, |C_D|)$). Then $\iocr(D) \ge H(3,3,2r+1)$.
 \end{theorem}
 
-\begin{proof}[Proof outline]
-Under $\iocr(D) = 6r^2 + 6r + 2 - L$, Lemma~\ref{lem:pairpos} gives $x_2 \ge 1$ on this hypothetical counterexample, and~\textup{(P2)} gives $\Delta \ge X_0 + 1$ ($\ge 6$ at $X_0 = 5$; $\ge 8$ at $X_0 \ge 7$). Each of the $144$ ($X_0 = 5$) and $1{,}896$ ($X_0 \ge 7$) $\Aut(K_{3,3})$-orbits is closed by one of three exact tiers:
+\begin{proof}
+Under $\iocr(D) = 6r^2 + 6r + 2 - L$, Lemma~\ref{lem:pairpos} gives $x_2 \ge 1$ on this hypothetical counterexample, and~\textup{(P2)} gives $\Delta \ge X_0 + 1$ ($\ge 6$ at $X_0 = 5$; $\ge 8$ at $X_0 \ge 7$). Each of the $144$ ($X_0 = 5$) and $1{,}896$ ($X_0 \ge 7$) $\Aut(K_{3,3})$-orbits is closed by one of three exact tiers (full chains in Appendix~\ref{app:chains}):
 \begin{enumerate}
   \item \emph{Tier~0} (\texttt{min\_x1>=3}): $75$ orbits ($X_0 = 5$) and $958$ orbits ($X_0 \ge 7$) admit no $K_{3,3,1}$ state with $x_1 \le 2$, forcing $\Delta \le 0 < X_0 + 1$.
-  \item \emph{Tier~1} (\texttt{pdiag\_qge0}, zero matrix bytes): $10$ orbits ($X_0 = 5$) and $735$ orbits ($X_0 \ge 7$) satisfy $\mathrm{offdiag}(M_u - 3J - \alpha d d^T) \ge 0$ with diagonal $P = \diag(3 - \alpha d_u^2) \succ 0$ ($\alpha > 1/9$ at $X_0 = 5$; $\alpha > 1/13$ at $X_0 \ge 7$). Using $Q = 2X_2(C_D) - (3t^2 - 6t) \ge 0$ from~\textup{(P2)} on $C_D$ (with $Q = 0$ at $t = 0$) and verifying $\rho(\sigma) = (\sum_{a_u > 0} a_u^2 / P_{uu}) / w_{\min}(\sigma)^2 < \alpha$ across all non-Rule-0 outside syndromes yields $2(\iocr(D) - H) > \alpha \Delta^2 - 2\Delta + (2X_0 - 3) > -2$.
-  \item \emph{Tier~2} (\texttt{p\_cI\_gamma}): The remaining $59$ orbits ($X_0 = 5$) and $203$ orbits ($X_0 \ge 7$) certify $M_u - (3 + \gamma) J - \alpha v v^T - N = P \succ c I$ via exact-integer Congruence-SDD with $\gamma > 0$ satisfying $4\gamma(48\alpha - 7) \ge 1$ ($X_0 = 5$) or $4\gamma(80\alpha - 9) \ge 1$ ($X_0 \ge 7$). In the vertex-slack inequality $y^T(M_u - 3J)y \le \Delta + S_D + U_{\mathrm{cross}} + n'$ (from~\textup{(P1)}), the quadratic term $\gamma (n')^2 - n' \ge -\frac{1}{4\gamma}$ absorbs $+n'$, while $1{,}218$ CS + $65$ Schur certs ($X_0 = 5$) and $752$ CS + $75$ Schur certs ($X_0 \ge 7$) certify $\rho_1 < 4\alpha_1$, yielding the strict contradiction $0 > -\frac{1}{4\gamma_1} + (48\alpha_1 - 7) \ge 0$ (resp.\ $-\frac{1}{4\gamma_1} + (80\alpha_1 - 9) \ge 0$). \qedhere
+  \item \emph{Tier~1} (\texttt{pdiag\_qge0}, zero matrix bytes): $10$ orbits ($X_0 = 5$) and $735$ orbits ($X_0 \ge 7$) satisfy $\mathrm{offdiag}(M_u - 3J - \alpha d d^T) \ge 0$ with diagonal $P = \diag(3 - \alpha d_u^2) \succ 0$ ($\alpha > 1/9$ at $X_0 = 5$; $\alpha > 1/13$ at $X_0 \ge 7$). Using $Q = 2X_2(C_D) - (3t^2 - 6t) \ge 0$ from~\textup{(P2)} on $C_D$ (with $Q = 0$ at $t = 0$) and verifying $\rho(\sigma) = (\sum_{a_u > 0} a_u^2 / P_{uu}) / w_{\min}(\sigma)^2 < \alpha$ across all non-Rule-0 outside syndromes yields $2(\iocr(D) - H) \ge \alpha \Delta^2 - 2\Delta + (2X_0 - 3) \ge (2X_0 - 3) - 1/\alpha > -2$ at both $t = 0$ and $t \ge 1$.
+  \item \emph{Tier~2} (\texttt{p\_cI\_gamma}): The remaining $59$ orbits ($X_0 = 5$) and $203$ orbits ($X_0 \ge 7$) certify $M_u - (3 + \gamma) J - \alpha v v^T - N = P \succ c I$ via exact-integer Congruence-SDD with $\gamma > 0$ satisfying $4\gamma(48\alpha - 7) \ge 1$ ($X_0 = 5$, forcing $\alpha > 7/48 > 1/9$) or $4\gamma(80\alpha - 9) \ge 1$ ($X_0 \ge 7$, forcing $\alpha > 9/80 > 1/13$).
+  \begin{itemize}
+    \item \emph{Case $t = 0$ ($C_K = C$, $n' = n$):} The exact global count gives $Y = 2X_2(C) - (3n^2 - 6n) = 2\Delta - 2X_0 + 1 - 2L \le 2\Delta - (2X_0 - 1)$, while $y^T(M_u - 3J)y \ge \gamma n^2 + \alpha\Delta^2 > \alpha\Delta^2$. Since $\alpha > 1/(2X_0 - 1)$, $\alpha\Delta^2 - 2\Delta + (2X_0 - 1) \ge (2X_0 - 1) - 1/\alpha > 0$, contradiction.
+    \item \emph{Case $t \ge 1$ ($S_D \ge t \ge 1$):} Summing vertex slack $s(c) \ge 0$ (from~\textup{(P1)}) over $C_K$ gives $y^T(M_u - 3J)y \le \Delta + S_D + U_{\mathrm{cross}} + n'$, where $\gamma(n')^2 - n' \ge -\frac{1}{4\gamma}$ absorbs $+n'$. For $U_{\mathrm{cross}} \le 0$, $0 \ge -\frac{1}{4\gamma} + \alpha(\Delta + S_D)^2 - (\Delta + S_D) \ge -\frac{1}{4\gamma} + (49\alpha - 7) > 0$ (resp.\ $81\alpha - 9$). For $U_{\mathrm{cross}} > 0$, $1{,}218$ CS + $65$ Schur certs ($X_0 = 5$) and $752$ CS + $75$ Schur certs ($X_0 \ge 7$) certify $\rho_1 < 4\alpha_1$ and $4\gamma_1(48\alpha_1 - 7) \ge 1$ (resp.\ $4\gamma_1(80\alpha_1 - 9) \ge 1$), yielding the strict contradiction
+    \[
+      0 \;\ge\; (\gamma_1(n')^2 - n') + \Bigl(\alpha_1 - \frac{\rho_1}{4}\Bigr) S_D^2 + (2\alpha_1\Delta - 1) S_D + (\alpha_1\Delta^2 - \Delta)
+      \;>\; -\frac{1}{4\gamma_1} + (48\alpha_1 - 7) \;\ge\; 0
+    \]
+    (resp.\ $> -\frac{1}{4\gamma_1} + (80\alpha_1 - 9) \ge 0$ for $X_0 \ge 7$). \qedhere
+  \end{itemize}
 \end{enumerate}
 \end{proof}
 
@@ -420,7 +442,7 @@ Let $n \ge 1$ and let $D$ be any drawing of $K_{3,3,n}$ with $X_0 = 1$ (pinned W
 \[
   X_2 \ge \frac{3n^2 - 6n}{2} + \frac{n^2}{200} + \frac{3}{10} k_2^2.
 \]
-Consequently, $\iocr(D) \ge H(3,3,2r) = 6r^2 + 1$ for every even $n = 2r \ge 2$ (and $\iocr(D) \ge H(3,3,2r+1)$ for every odd $n = 2r+1 \ge 23$).
+Consequently, $\iocr(D) \ge H(3,3,2r) = 6r^2 + 1$ for every even $n = 2r \ge 2$ (and for every odd $n = 2r+1 \ge 9$ by integrality, since $9^2/200 - 13/10 = -179/200 > -1$, with strict positivity for odd $n \ge 23$; note that odd $n$ is not needed from Lemma~\ref{lem:m56}, as Theorem~\ref{thm:m120} covers all odd $n \ge 1$).
 \end{lemma}
 
 \begin{proof}
@@ -435,10 +457,10 @@ Let $r \ge 2$ ($n = 2r \ge 4$), and let $D$ be a drawing of $K_{3,3,2r}$ satisfy
 \begin{proof}
 Suppose for contradiction that $\iocr(D) = 6r^2 - L$ ($L \ge 0$). By Lemma~\ref{lem:pairpos} (using $n = 2r \ge 4 \ge 3$, Lemma~\ref{lem:base}, and~\textup{(P1)}), $x_2(u,v) \ge 1$ for all $\{u,v\} \subset C$ on this hypothetical counterexample. By Lemma~\ref{lem:base}(1), $X_0 \in \{1, 3, 5, 7, 9, 11, 13, 15, 17\}$:
 \begin{itemize}
-  \item \emph{$X_0 = 1$ ($18$ patterns, $1$ orbit):} Closed independently by \emph{both} Theorem~\ref{thm:x01-alln} (with Theorem~\ref{thm:m120}) \emph{and} the dedicated even-step verifier \texttt{verify\_k33n\_x01\_even\_all.py} together with Lemma~\ref{lem:m56} (\texttt{verify\_k33n\_m56.py}, closing the extremal $X_2 = Z(6,2r)$ branch using~\textup{(P2)} on $C$ and $C \setminus \{c\}$, while exact-integer Congruence-SDD + $576$ CS + $11$ border-SDD + $10$ Schur certs close the slack-$1$ branch $x_1(c) + d_2(c) = 6r - 3$ across all $524{,}288$ syndromes).
-  \item \emph{$X_0 = 3$ ($816$ patterns, $19$ orbits):} Closed with zero $x_1$ cap by \texttt{verify\_k33n\_x03\_all.py} ($9$ $\min x_1 \ge 3$ orbits + $10$ active orbits via exact $Q$-cancellation $y^T(M_u - 3J)y \le \Delta + S_D + U_{\mathrm{cross}}$ with $\Delta \ge 3$, $\alpha_1 \ge 1/4 > 1/5$, $3{,}702$ CS + $44$ Schur certs, using~\textup{(P1)} and $X_2(C) \ge Z(6,2r)$).
-  \item \emph{$X_0 = 5$ ($8{,}568$ patterns, $144$ orbits):} Closed with zero $x_1$ cap by \texttt{verify\_k33n\_x05\_all.py} ($75$ $\min x_1 \ge 3$ + $18$ zero-matrix \texttt{pdiag} + $51$ \texttt{p\_cI} orbits with $\Delta \ge 5$, $\alpha_1 \ge 1/5 > 1/6$, $1{,}239$ CS + $85$ Schur certs, using~\textup{(P1)} and $X_2(C) \ge Z(6,2r)$).
-  \item \emph{$X_0 \ge 7$ ($121{,}670$ patterns, $1{,}896$ orbits):} Closed without $x_1$ cap by \texttt{verify\_k33n\_x0ge7\_all.py} ($958$ $\min x_1 \ge 3$ + $843$ zero-matrix \texttt{pdiag} + $95$ \texttt{p\_cI} orbits with $\Delta \ge X_0 \ge 7$, $\alpha_1 \ge 3/20 > 1/7$, $895$ CS + $85$ Schur certs, using~\textup{(P1)} and $X_2(C) \ge Z(6,2r)$).
+  \item \emph{$X_0 = 1$ ($18$ patterns, $1$ orbit):} Closed independently by \emph{both} Theorem~\ref{thm:x01-alln} (with Theorem~\ref{thm:m120}) \emph{and} the dedicated even-step verifier \texttt{verify\_k33n\_x01\_even\_all.py} together with Lemma~\ref{lem:m56} (\texttt{verify\_k33n\_m56.py}): summing~\textup{(P1)} against~\textup{(P2)} forces $L = 0$ and $X_2 \in \{Z(6,2r), Z(6,2r)+1\}$ (derived explicitly in Appendix~\ref{app:chains}); the extremal branch $X_2 = Z(6,2r)$ forces $x_1(c) \le 3$ for every $c \in C$ and is closed by Lemma~\ref{lem:m56}, while the slack-$1$ branch $X_2 = Z(6,2r) + 1$ ($\Delta = 2$, $x_1(c) + d_2(c) = 6r - 3$) is closed across all $524{,}288$ syndromes by \texttt{M268}/\texttt{M120} at $t = 0$ and exact-integer Congruence-SDD + $576$ CS + $11$ border-SDD + $10$ Schur certs at $t \ge 1$.
+  \item \emph{$X_0 = 3$ ($816$ patterns, $19$ orbits):} Closed with zero $x_1$ cap by \texttt{verify\_k33n\_x03\_all.py} ($9$ $\min x_1 \ge 3$ orbits + $10$ active orbits with $\Delta \ge 3$ and $\alpha_1 \ge 1/4 > 1/5$, using~\textup{(P1)} and $X_2(C) \ge Z(6,2r)$): at $t = 0$, the exact global count gives $Y = 2(X_2 - Z(6,2r)) = 2(\Delta - 3 - L) \le 2\Delta - 6$, contradicting $y^T(M_u - 3J)y \ge \alpha\Delta^2$ since $\alpha\Delta^2 - 2\Delta + 6 \ge 6 - 1/\alpha \ge 2 > 0$; at $t \ge 1$ ($S_D \ge 2t \ge 2$), exact $Q$-cancellation yields $y^T(M_u - 3J)y \le \Delta + S_D + U_{\mathrm{cross}}$ and $3{,}702$ CS + $44$ Schur certs verify $\rho < 4\alpha_1$ and $25\alpha_1 - \rho - 5 > 0$ (Appendix~\ref{app:chains}).
+  \item \emph{$X_0 = 5$ ($8{,}568$ patterns, $144$ orbits):} Closed with zero $x_1$ cap by \texttt{verify\_k33n\_x05\_all.py} ($75$ $\min x_1 \ge 3$ + $18$ zero-matrix \texttt{pdiag} + $51$ \texttt{p\_cI} orbits with $\Delta \ge 5$ and $\alpha_1 \ge 1/5 > 6/35$, using~\textup{(P1)} and $X_2(C) \ge Z(6,2r)$): at $t = 0$, the exact global count gives $Y = 2(\Delta - 5 - L) \le 2\Delta - 10$, contradicting $\alpha\Delta^2 \le Y$ since $\alpha\Delta^2 - 2\Delta + 10 \ge 10 - 1/\alpha > 4 > 0$; at $t \ge 1$ ($S_D \ge 1$), $1{,}239$ CS + $85$ Schur certs certify $\rho < 4\alpha_1$ and $\alpha_1 > 6/35$, giving $35\alpha_1 - 6 > 0$ (Appendix~\ref{app:chains}).
+  \item \emph{$X_0 \ge 7$ ($121{,}670$ patterns, $1{,}896$ orbits):} Closed without any $x_1$ cap by the verifier \texttt{verify\_k33n\_x0ge7\_all.py} ($958$ $\min x_1 \ge 3$ + $843$ zero-matrix \texttt{pdiag} + $95$ \texttt{p\_cI} orbits with $\Delta \ge X_0 \ge 7$ and $\alpha_1 \ge 3/20 > 1/7$, using~\textup{(P1)} and $X_2(C) \ge Z(6,2r)$): at $t = 0$, the exact global count gives $Y = 2(\Delta - X_0 - L) \le 2\Delta - 14$, contradicting $\alpha\Delta^2 \le Y$ since $\alpha\Delta^2 - 2\Delta + 14 \ge 14 - 1/\alpha > 7 > 0$; at $t \ge 1$ ($S_D \ge 1$), $895$ CS + $85$ Schur certs certify $\rho < 4\alpha_1$ and $\alpha_1 > 1/7$, giving $63\alpha_1 - 8 > 0$ (Appendix~\ref{app:chains}).
 \end{itemize}
 All $2^{17} = 131{,}072$ odd-parity core patterns are eliminated, proving $\iocr(D) \ge H(3,3,2r)$.
 \end{proof}
@@ -496,13 +518,13 @@ All computational steps in this paper are archived permanently on Zenodo (\href{
 \end{center}
 as a self-contained repository organized into \texttt{paper/} (this manuscript), \texttt{verifiers/} ($11$ standalone Python~3 scripts), and \texttt{certificates/} ($10$ certificate payloads totaling $21.41\text{ MB}$), together with a root master runner \texttt{run\_all\_k33n.py}, \texttt{README.md}, and a cryptographic manifest \texttt{SHA256SUMS}. The entire verification suite executes from scratch via a single command:
 \begin{verbatim}
-    python3 -O run_all_k33n.py
+    python3 -B -O -W error run_all_k33n.py
 \end{verbatim}
 Design guarantees enforced across every script in the bundle:
 \begin{itemize}
   \item \textbf{Pure Python standard library:} zero SAT solvers (\texttt{pysat}, \texttt{kissat}, \texttt{cadical}), zero \texttt{numpy} or \texttt{scipy}, and no third-party packages or custom compiled extensions.
-  \item \textbf{Zero \texttt{assert} statements and zero temporary files:} every check uses explicit runtime exceptions (\texttt{require}) and executes cleanly under \texttt{python3 -O -W error}.
-  \item \textbf{Zero floating-point proof trust:} wherever a floating-point Cholesky routine is used to propose an integer congruence factor $W$, acceptance is decided strictly in arbitrary-precision Python integers ($G = W M W^T$ strictly diagonally dominant) or exact \texttt{fractions.Fraction} arithmetic.
+  \item \textbf{Zero \texttt{assert} statements, fail-closed manifest, and zero temporary files:} \texttt{run\_all\_k33n.py} fails closed if \texttt{SHA256SUMS} is missing, empty, duplicated, or mismatched against the exact $25$-file bundle inventory; every check uses explicit runtime exceptions (\texttt{require}) and executes cleanly under \texttt{python3 -B -O -W error}.
+  \item \textbf{Zero floating-point proof trust:} certificate scalars are strictly type-checked as exact Python \texttt{int} (rejecting \texttt{float} and \texttt{bool}); wherever a floating-point Cholesky routine is used to propose an integer congruence factor $W$, acceptance is decided strictly in arbitrary-precision Python integers ($G = W M W^T$ strictly diagonally dominant) or exact \texttt{fractions.Fraction} arithmetic.
   \item \textbf{Scoped self-certification from raw definitions:}
   \begin{enumerate}
     \item \texttt{verify\_k33n\_base\_lemmas.py} (script~1 of Table~\ref{tab:bundle}) verifies Proposition~\ref{prop:upper} by exact rational geometry ($n = 1,\dots,12$ and canonical ray-order templates) supporting the analytic sign-invariance proof, and verifies Lemma~\ref{lem:base} directly from raw $\F_2$ parity-check matrices plus meet-in-the-middle (no $524{,}288$-entry BFS table).
@@ -515,8 +537,8 @@ Table~\ref{tab:bundle} provides the complete theorem-to-script map in logical pr
 
 \begin{table}[ht]
 \centering
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}r>{\ttfamily}lp{5.8cm}rr@{}}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}r>{\ttfamily}lp{5.5cm}rr@{}}
 \toprule
 \# & \normalfont Script & Role in Proof & Cert & Time \\
 \midrule
@@ -535,12 +557,129 @@ Table~\ref{tab:bundle} provides the complete theorem-to-script map in logical pr
  & \normalfont\textbf{Total (11/11 PASS)} & \textbf{Theorem~\ref{thm:master}} (all $2^{17}$ core patterns) & \textbf{21.41 MB} & \textbf{330.36 s} \\
 \bottomrule
 \end{tabular}
-\caption{Complete theorem-to-script map for Theorem~\ref{thm:master} executed under \texttt{python3 -O -W error}. Exact SHA-256 digests are recorded in \texttt{SHA256SUMS}.}
+\caption{Complete theorem-to-script map for Theorem~\ref{thm:master} executed under \texttt{python3 -B -O -W error}. Exact SHA-256 digests are recorded in \texttt{SHA256SUMS}. Reference runtimes were measured on an unloaded Apple Silicon workstation and scale with CPU speed and system load.}
 \label{tab:bundle}
 \end{table}
 
 \subsection{AI-assisted research and refereeing disclosure}
-Both the mathematical proof architecture (syndrome-reduction copositivity, Monotone Quad Reduction, $\gamma = 1/10$ cross-term borrowing, and universal $\theta = 1/6$ cancellation) and the exact-integer verification scripts were developed with substantial assistance from automated AI mathematical reasoning systems. Every computational check in this paper is self-contained and directly auditable by running \texttt{python3 -O run\_all\_k33n.py} inside the release directory. However, \textbf{this manuscript and its verification bundle have not yet been refereed by a human mathematician}. Independent human inspection of both the paper and the standalone Python verification suite is strongly encouraged.
+Both the mathematical proof architecture (syndrome-reduction copositivity, Monotone Quad Reduction, $\gamma = 1/10$ cross-term borrowing, and universal $\theta = 1/6$ cancellation) and the exact-integer verification scripts were developed with substantial assistance from automated AI mathematical reasoning systems. Every computational check in this paper is self-contained and directly auditable by running \texttt{python3 -B -O -W error run\_all\_k33n.py} inside the release directory. However, \textbf{this manuscript and its verification bundle have not yet been refereed by a human mathematician}. Independent human inspection of both the paper and the standalone Python verification suite is strongly encouraged.
+
+%=============================================================================
+\appendix
+\section{Complete Inequality Chains and Case Trees}
+\label{app:chains}
+%=============================================================================
+
+This appendix records in self-contained form the exact algebraic reductions, per-certificate scalar thresholds, and $t = 0 / t \ge 1$ case trees underlying Theorems~\ref{thm:m120}--\ref{thm:x05ge7-odd} and Proposition~\ref{prop:even-step}. Throughout, $D$ is a hypothetical counterexample drawing of $K_{3,3,n}$ ($n \ge 3$) satisfying~\textup{(P1)}, \textup{(P2)}, and $x_2(u,v) \ge 1$ (Lemma~\ref{lem:pairpos}), with $\iocr(D) = H(3,3,n) - 1 - L$ ($L \in \Z_{\ge 0}$), $\Delta := 3n - X_1$, and partition $C = C_K \sqcup C_D$ ($n' := |C_K|$, $t := |C_D|$, $S_D := \sum_{c \in C_D}(x_1(c) - 3)$).
+
+\subsection{Universal identities: global count, vertex slack, weighted averaging, and AM--GM}
+
+\paragraph{1. Exact global-count identity and the $t = 0$ branch.}
+Write $Y := 2 X_2(C_K) - (3(n')^2 - 6n')$, $Q := 2 X_2(C_D) - (3t^2 - 6t)$, and $U_{\mathrm{cross}} := 3tn' - E_{\mathrm{cross}}(C_D, C_K)$, where $E_{\mathrm{cross}}(C_D, C_K) := \sum_{c \in C_D, u \in C_K} x_2(c, u)$. Using $X_2(C) = X_2(C_K) + X_2(C_D) + E_{\mathrm{cross}}(C_D, C_K)$ and $H(3,3,n) = \frac{3}{2}n^2 + 1 + \frac{1}{2}\one_{2 \nmid n}$, exact algebra gives
+\begin{equation}\label{eq:app-global}
+  2\bigl(\iocr(D) - H(3,3,n)\bigr)
+  = Y + Q - 2 U_{\mathrm{cross}} - 2\Delta + 2X_0 - 2 - \one_{2 \nmid n}.
+\end{equation}
+Since $X_2(C) \ge Z(6,n)$ (from~\textup{(P2)}) and $Z(6,n) = \frac{3}{2}n^2 - 3n + \frac{3}{2}\one_{2 \nmid n}$, we obtain $\Delta = X_0 + \one_{2 \nmid n} + (X_2(C) - Z(6,n)) + L \ge X_0 + \one_{2 \nmid n}$. When $t = 0$ ($C_K = C$, $n' = n$, $Q = U_{\mathrm{cross}} = S_D = 0$), \eqref{eq:app-global} reduces to
+\begin{equation}\label{eq:app-t0}
+  Y = 2 X_2(C) - (3n^2 - 6n)
+  = 2\Delta - 2X_0 + \one_{2 \nmid n} - 2L
+  \le 2\Delta - \bigl(2X_0 - \one_{2 \nmid n}\bigr).
+\end{equation}
+Any base certificate yielding $y^T(M_u - 3J)y \ge \alpha(v^T y)^2$ with $v^T y \ge \Delta$ forces $\alpha\Delta^2 \le y^T(M_u - 3J)y \le Y$, hence $\alpha\Delta^2 - 2\Delta + (2X_0 - \one_{2 \nmid n}) \le 0$. Completing the square gives $\alpha(\Delta - 1/\alpha)^2 + (2X_0 - \one_{2 \nmid n}) - 1/\alpha \le 0$, which is impossible whenever
+\begin{equation}\label{eq:app-t0-thresh}
+  \alpha > \frac{1}{2X_0} \quad (\text{even } n),
+  \qquad\qquad
+  \alpha > \frac{1}{2X_0 - 1} \quad (\text{odd } n).
+\end{equation}
+
+\paragraph{2. Exact $t \ge 1$ vertex-slack identity.}
+By~\textup{(P1)}, every $c \in C$ satisfies $x_1(c) + d_2(c) = \iocr(D) - \iocr(D - c) \le 3n - 3 + \one_{2 \nmid n} - L$. Defining nonnegative vertex slack $s(c) := (3n - 3 + \one_{2 \nmid n} - L) - (x_1(c) + d_2(c)) \ge 0$ and setting $s_K := \sum_{c \in C_K} s(c) \ge 0$, summing $x_1(c) + d_2(c) + s(c) = 3n - 3 + \one_{2 \nmid n} - L$ over $c \in C_K$ and substituting $\sum_{c \in C_K} d_2(c) = 2 X_2(C_K) + E_{\mathrm{cross}}(C_D, C_K)$, $\sum_{c \in C_K}(3 - x_1(c)) = \Delta + S_D$, and $3nn' - 3tn' = 3(n')^2$ cancels all $3nn'$ terms and $Q$ identically:
+\begin{equation}\label{eq:app-vslack}
+  y^T (M_u - 3J) y \le Y
+  = \Delta + S_D + U_{\mathrm{cross}} + \one_{2 \nmid n}\, n' - s_K - n' L
+  \le \Delta + S_D + U_{\mathrm{cross}} + \one_{2 \nmid n}\, n'.
+\end{equation}
+
+\paragraph{3. Weighted averaging and AM--GM cross-term completion.}
+By~\text{(I3)}, $\sum_{c \in C_D} a(c)^T y \ge U_{\mathrm{cross}}$. Each $c \in C_D$ has weight $w_c := x_1(c) - 3 \ge w_{\min}(s_6(c)) := \mathrm{exact\_min\_x_1}(s_6(c)) - 3 \ge 1$ with $\sum_{c \in C_D} w_c = S_D > 0$. Whenever $U_{\mathrm{cross}} > 0$,
+\[
+  \max_{c \in C_D} \frac{a(c)^T y}{w_{\min}(s_6(c))}
+  \;\ge\; \max_{c \in C_D} \frac{a(c)^T y}{w_c}
+  \;\ge\; \frac{\sum_{c \in C_D} a(c)^T y}{\sum_{c \in C_D} w_c}
+  \;\ge\; \frac{U_{\mathrm{cross}}}{S_D} \;>\; 0,
+\]
+so there exists $c^* \in C_D$ with $a(c^*)^T y > 0$ (eliminating all Rule-$0$ syndromes) and $(a(c^*)^T y)^2 \ge w_{\min}(s_6(c^*))^2 \, U_{\mathrm{cross}}^2 / S_D^2$. Given any dual certificate $y^T P y \ge (a(c^*)^T y)^2 / \Lambda$ with $\rho := \Lambda / w_{\min}(s_6(c^*))^2 > 0$, completing the square (equivalently AM--GM) yields
+\begin{equation}\label{eq:app-amgm}
+  \frac{(a(c^*)^T y)^2}{\Lambda} - U_{\mathrm{cross}}
+  \;\ge\; \frac{U_{\mathrm{cross}}^2}{\rho S_D^2} - U_{\mathrm{cross}}
+  \;=\; \frac{1}{\rho S_D^2}\Bigl(U_{\mathrm{cross}} - \frac{\rho S_D^2}{2}\Bigr)^2 - \frac{\rho}{4} S_D^2
+  \;\ge\; -\frac{\rho}{4} S_D^2,
+\end{equation}
+and similarly, when $-2 U_{\mathrm{cross}}$ appears in~\eqref{eq:app-global} (Tier~1 below), $(a(c^*)^T y)^2/\Lambda - 2 U_{\mathrm{cross}} \ge -\rho S_D^2$.
+
+\subsection{Even-step extremal and slack-one split at core weight one}
+
+Let $n = 2r \ge 4$, $X_0 = 1$, and $\iocr(D) = 6r^2 - L$ ($L \ge 0$). Summing $x_1(c) + d_2(c) \le 6r - 3 - L$ (from~\textup{(P1)}) over all $2r$ vertices $c \in C$ gives $X_1 + 2X_2 \le 12r^2 - 6r - 2rL$. Substituting $X_1 = 6r^2 - 1 - L - X_2$ yields
+\[
+  X_2 \le 6r^2 - 6r + 1 - (2r - 1)L.
+\]
+Comparing with $X_2 \ge Z(6, 2r) = 6r^2 - 6r$ (from~\textup{(P2)}) forces $(2r - 1)L \le 1$, hence $L = 0$ (as $2r - 1 \ge 3$) and $X_2 \in \{Z, Z + 1\}$, where $Z := Z(6, 2r) = 6r^2 - 6r$:
+\begin{enumerate}
+  \item \emph{Extremal branch $X_2 = Z$:} For every $c \in C$, applying~\textup{(P2)} to $C \setminus \{c\}$ gives $d_2(c) = X_2 - X_2(C \setminus \{c\}) \le Z(6, 2r) - Z(6, 2r - 1) = 6r - 6$. Since $\sum_{c \in C} d_2(c) = 2Z = 2r(6r - 6)$, every vertex has $d_2(c) = 6r - 6$. Then~\textup{(P1)} forces $x_1(c) \le (6r - 3) - (6r - 6) = 3$ for every $c \in C$, so Lemma~\ref{lem:m56} (\texttt{M56}) gives $\iocr(D) - H(3, 3, 2r) \ge \frac{n^2}{200} - \frac{4}{5} \ge -\frac{39}{50} > -1$, contradicting $\iocr(D) \le 6r^2$.
+  \item \emph{Slack-$1$ branch $X_2 = Z + 1$:} Then $X_1 = 6r - 2$ ($\Delta = 2$), and $X_1 + 2X_2 = 2r(6r - 3)$ forces equality $x_1(c) + d_2(c) = 6r - 3$ for every $c \in C$. With core $\mathcal{S}_{\le 4}$ ($258$ syndromes, $344$ states deduplicating to \texttt{M268}) and $v_0 = \one_{S_2} + \one_{S_{4,00}} - \one_{S_{4,11}}$:
+  \begin{itemize}
+    \item \emph{Case $t = 0$:} If all $x_1(c) \le 4$ and $k_{4,00} = 0$, then \texttt{cert\_M120} ($\alpha = 13/25$) gives $y^T(M_{120} - 3J)y \ge \frac{13}{25}\cdot 4 = \frac{52}{25} > 2 = Y$. Otherwise $k_{4,00} \ge 1$ ($v_0^T y \ge 4$) or some $x_1(c) \ge 5$ ($v_0^T y \ge 3$), and \texttt{cert\_M268} ($\alpha = 47/100$) gives $y^T(M_{268} - 3J)y \ge \frac{47}{100}\cdot 9 = \frac{423}{100} > 2 = Y$ (all checked explicitly in \texttt{verify\_k33n\_x01\_even\_all.py}).
+    \item \emph{Case $t \ge 1$:} Summing $x_1(c) + d_2(c) = 6r - 3$ over $C_D$ gives $U_{\mathrm{cross}} = S_D + Q$, $Y = 2 + 2S_D + Q$, and $v_0^T y \ge S_D + 2$ ($S_D \ge 2t$). If $S_D + Q \le 0$, then $t \ge 2$ (as $t = 1 \implies Q = 3 \implies S_D + Q \ge 5$), so $S_D \ge 4$ and $\frac{47}{100}(S_D + 2)^2 \le 2 + 2S_D + Q \le S_D + 2$, contradiction. If $S_D + Q > 0$, unweighted averaging picks $c^* \in C_D$ with $a(c^*)^T y \ge (S_D + Q)/t > 0$; completing the square in $u = S_D + Q$ gives $0 \ge (4\alpha_1 - \Lambda/4)t^2 + (8\alpha_1 - 2)t + (4\alpha_1 - 2) > 0$ for all $t \ge 1$ (verified with $\alpha_1 = 47/100, \Lambda < 7.52$ on CS/border-SDD orbits and $\alpha_1 = 7/20, \Lambda < 5.60$ on $10$ Schur orbits).
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Even-step case trees and thresholds for higher core weights}
+
+For even $n = 2r \ge 4$ and any active orbit with $X_0 \in \{3, 5, 7, \dots, 17\}$ (after Tier~0 eliminates all $\min x_1 \ge 3$ orbits via $\Delta \le 0 < X_0$), every case splits into $t = 0$ and $t \ge 1$ ($U_{\mathrm{cross}} \le 0$ vs.\ $U_{\mathrm{cross}} > 0$):
+\begin{itemize}
+  \item \emph{$t = 0$:} Closed directly by~\eqref{eq:app-t0}--\eqref{eq:app-t0-thresh}, requiring $\alpha > 1/(2X_0)$ ($\alpha > 1/6$ for $X_0 = 3$, $\alpha > 1/10$ for $X_0 = 5$, $\alpha > 1/14$ for $X_0 \ge 7$), all strictly weaker than the $t \ge 1$ thresholds below.
+  \item \emph{$t \ge 1$, $U_{\mathrm{cross}} \le 0$:} Equation~\eqref{eq:app-vslack} yields $\alpha(\Delta + S_D)^2 \le \Delta + S_D$, contradicting $\alpha > 1/(\Delta_{\min} + S_{D,\min})$ (namely $\alpha > 1/5$ for $X_0 = 3$, $\alpha > 1/6$ for $X_0 = 5$, $\alpha > 1/8$ for $X_0 \ge 7$).
+  \item \emph{$t \ge 1$, $U_{\mathrm{cross}} > 0$:} Combining~\eqref{eq:app-vslack} and~\eqref{eq:app-amgm} yields
+  \begin{equation}\label{eq:app-even-bracket}
+    0 \;\ge\; g(\Delta, S_D) := \Bigl(\alpha_1 - \frac{\rho}{4}\Bigr) S_D^2 + (2\alpha_1 \Delta - 1) S_D + (\alpha_1 \Delta^2 - \Delta).
+  \end{equation}
+  With $\rho < 4\alpha_1$, the quadratic $g(\Delta, S_D)$ is strictly increasing in both $S_D \ge S_{D,\min}$ (whenever $2\alpha_1 \Delta_{\min} - 1 > 0$) and $\Delta \ge \Delta_{\min}$ (whenever $2\alpha_1(\Delta_{\min} + S_{D,\min}) - 1 > 0$):
+  \begin{itemize}
+    \item \emph{$X_0 = 3$ ($\Delta_{\min} = 3$, $S_{D,\min} = 2$):} Every CS and Schur certificate explicitly enforces $\alpha_1 > 1/5$, $\rho < 4\alpha_1$, $6\alpha_1 - 1 > 0$, and $g(3, 2) = 25\alpha_1 - \rho - 5 > 0$ (shipped certs satisfy $\alpha_1 \ge 1/4 > 1/5$).
+    \item \emph{$X_0 = 5$ ($\Delta_{\min} = 5$, $S_{D,\min} = 1$):} Every \texttt{pdiag}, CS, and Schur certificate enforces $\alpha_1 > 6/35$ and $\rho < 4\alpha_1$, giving $g(\Delta, S_D) > (10\alpha_1 - 1) + (25\alpha_1 - 5) = 35\alpha_1 - 6 > 0$ (shipped certs satisfy $\alpha_1 \ge 1/5 > 6/35$).
+    \item \emph{$X_0 \ge 7$ ($\Delta_{\min} = 7$, $S_{D,\min} = 1$):} Every \texttt{pdiag}, CS, and Schur certificate enforces $\alpha_1 > 1/7$ and $\rho < 4\alpha_1$, giving $g(\Delta, S_D) > (14\alpha_1 - 1) + (49\alpha_1 - 7) = 63\alpha_1 - 8 > 0$ (shipped certs satisfy $\alpha_1 \ge 3/20 > 1/7$).
+  \end{itemize}
+\end{itemize}
+
+\subsection{Odd-step case trees and thresholds for higher core weights}
+
+For odd $n = 2r + 1 \ge 3$ and $X_0 \in \{3, 5, 7, \dots, 17\}$, $\Delta \ge \Delta_{\min} := X_0 + 1$:
+\begin{enumerate}
+  \item \emph{$X_0 = 3$ ($\Delta_{\min} = 4$, $S_{D,\min} = 2$, universal $\theta = 1/6$):} Each active orbit certifies $\alpha_1 > 1/5$ and $M_u - 3J - \frac{1}{12}(\one d^T + d\one^T) - \alpha_1 v v^T - N = P \succ c I$ ($c \ge 0$).
+  \begin{itemize}
+    \item \emph{$t = 0$:} Closed by~\eqref{eq:app-t0}--\eqref{eq:app-t0-thresh} since $\alpha > 1/5 = 1/(2X_0 - 1)$ and $\frac{1}{6}n\Delta > 0$.
+    \item \emph{$t \ge 1$, $U_{\mathrm{cross}} \le 0$:} Equation~\eqref{eq:app-vslack} gives $0 \ge (\frac{\Delta + S_D}{6} - 1)n' + \alpha(\Delta + S_D)^2 - (\Delta + S_D) \ge 36\alpha - 6 > 6/5 > 0$.
+    \item \emph{$t \ge 1$, $U_{\mathrm{cross}} > 0$:} Equations~\eqref{eq:app-vslack} and~\eqref{eq:app-amgm} with $\rho_1 < 4\alpha_1$ give $0 \ge (\frac{\Delta + S_D}{6} - 1)n' + g(\Delta, S_D) > (8\alpha_1 - 1)\cdot 2 + (16\alpha_1 - 4) = 32\alpha_1 - 6 > 2/5 > 0$.
+  \end{itemize}
+  \item \emph{$X_0 = 5$ ($\Delta_{\min} = 6$, $S_{D,\min} = 1$) and $X_0 \ge 7$ ($\Delta_{\min} = 8$, $S_{D,\min} = 1$), Tier~1} (\texttt{pdiag\_qge0}): With $Q \ge 0$ (from~\textup{(P2)} on $C_D$), $\alpha > 1/(2X_0 - 1)$ ($\alpha > 1/9$ at $X_0 = 5$; $\alpha > 1/13$ at $X_0 \ge 7$), and $\rho < \alpha$, equations~\eqref{eq:app-global} and~\eqref{eq:app-amgm} yield at both $t = 0$ and $t \ge 1$:
+  \begin{align*}
+    2\bigl(\iocr(D) - H(3,3,2r+1)\bigr)
+    &\ge (\alpha - \rho) S_D^2 + 2\alpha\Delta S_D + \alpha\Delta^2 - 2\Delta + (2X_0 - 3) + Q \\
+    &> (2X_0 - 3) - \frac{1}{\alpha} > -2.
+  \end{align*}
+  \item \emph{$X_0 = 5$ and $X_0 \ge 7$, Tier~2} (\texttt{p\_cI\_gamma}): Each orbit certifies $\gamma_1 > 0$ and $4\gamma_1(48\alpha_1 - 7) \ge 1$ ($X_0 = 5$, forcing $\alpha_1 > 7/48 > 1/9$) or $4\gamma_1(80\alpha_1 - 9) \ge 1$ ($X_0 \ge 7$, forcing $\alpha_1 > 9/80 > 1/13$).
+  \begin{itemize}
+    \item \emph{$t = 0$:} Closed by~\eqref{eq:app-t0}--\eqref{eq:app-t0-thresh} since $\gamma n^2 > 0$ and $\alpha > 1/(2X_0 - 1)$.
+    \item \emph{$t \ge 1$, $U_{\mathrm{cross}} \le 0$:} Equation~\eqref{eq:app-vslack} with $\gamma(n')^2 - n' \ge -\frac{1}{4\gamma}$ gives $0 \ge -\frac{1}{4\gamma} + 49\alpha - 7 > 0$ ($X_0 = 5$) or $0 \ge -\frac{1}{4\gamma} + 81\alpha - 9 > 0$ ($X_0 \ge 7$).
+    \item \emph{$t \ge 1$, $U_{\mathrm{cross}} > 0$:} Equations~\eqref{eq:app-vslack} and~\eqref{eq:app-amgm} with $\rho_1 < 4\alpha_1$ give
+    \[
+      0 \;\ge\; (\gamma_1(n')^2 - n') + g(\Delta, S_D)
+      \;>\; -\frac{1}{4\gamma_1} + (48\alpha_1 - 7) \;\ge\; 0 \quad (X_0 = 5),
+    \]
+    and $0 \ge (\gamma_1(n')^2 - n') + g(\Delta, S_D) > -\frac{1}{4\gamma_1} + (80\alpha_1 - 9) \ge 0$ ($X_0 \ge 7$), contradiction.
+  \end{itemize}
+\end{enumerate}
 
 %=============================================================================
 \begin{thebibliography}{99}

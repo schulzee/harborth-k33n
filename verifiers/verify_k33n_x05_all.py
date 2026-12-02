@@ -55,7 +55,7 @@ zero numpy, zero SAT, zero third-party imports, zero assert statements, passes p
        - v^T y >= d^T y >= Delta + S_D > 0,
        - y^T (M_u - 3 J) y <= Delta + S_D + U_cross - s_K - n' L <= Delta + S_D + U_cross.
      - Subcase 7a (U_cross <= 0): alpha (Delta + S_D)^2 <= Delta + S_D, impossible since Delta + S_D >= 6
-       and alpha >= 1/5 > 1/6.
+       and alpha >= 1/5 > 6/35 > 1/6.
      - Subcase 7b (U_cross > 0): By weighted averaging over C_D with weights w_c = x_1(c) - 3 >= w_min(s6(c)) >= 1,
        some c* in C_D satisfies a(c*)^T y / w_min(s6(c*)) >= U_cross / S_D > 0.
        Every non-Rule-0 syndrome s6 not in S_core is directly certified by one of:
@@ -64,10 +64,11 @@ zero numpy, zero SAT, zero third-party imports, zero assert statements, passes p
          * Tier 2 (p_cI): P_int - c_int I > 0 (exact-int SDD SPD) gives norm pre-filter
            ||a_+||_2^2 / c < 4 alpha w_min(s6)^2, and every residual syndrome is closed by either
            a sparse integer CS vector z_k on P_int > 0 or a dedicated strictly-SPD (U+1) x (U+1)
-           Schur certificate with alpha_1 >= 1/5 > 1/6 and rho = Lam / w_req^2 < 4 alpha_1.
-       Then 0 >= (alpha_1 - rho/4) S_D^2 + (2 alpha_1 Delta - 1) S_D + (alpha_1 Delta^2 - Delta) > 0
-       for all Delta >= 5, S_D >= 1 (since alpha_1 >= 1/5 => alpha_1 - rho/4 > 0, 2 alpha_1 Delta - 1 >= 1 > 0,
-       alpha_1 Delta^2 - Delta >= 0). Contradiction!
+           Schur certificate with alpha_1 >= 1/5 > 6/35 and rho = Lam / w_req^2 < 4 alpha_1.
+       Then 0 >= (alpha_1 - rho/4) S_D^2 + (2 alpha_1 Delta - 1) S_D + (alpha_1 Delta^2 - Delta)
+         > (2 alpha_1 Delta - 1) S_D + (alpha_1 Delta^2 - Delta) >= 35 alpha_1 - 6 > 0
+       for all Delta >= 5, S_D >= 1 (since alpha_1 > 6/35 implies 2 alpha_1 Delta - 1 >= 10 alpha_1 - 1 > 5/7 > 0,
+       2 alpha_1 (Delta + S_D) - 1 >= 12 alpha_1 - 1 > 37/35 > 0, and 35 alpha_1 - 6 > 0 at (5, 1)). Contradiction!
 
 Note on exact-integer SPD verification (untrusted floating-point oracle with exact-integer acceptance checks):
   An untrusted floating-point Cholesky routine proposes a lower-triangular integer matrix W_int.
@@ -617,8 +618,10 @@ def main():
     DEN = meta["DEN"]
     A_DEN = meta["A_DEN"]
     V_DEN = meta["V_DEN"]
+    require(type(DEN) is int and type(A_DEN) is int and type(V_DEN) is int,
+            f"Non-int denominators: {DEN}, {A_DEN}, {V_DEN}")
     base_den = A_DEN * V_DEN * V_DEN
-    require(V_DEN >= 1 and DEN % base_den == 0 and DEN > 0,
+    require(A_DEN >= 1 and V_DEN >= 1 and DEN > 0 and DEN % base_den == 0,
             f"Bad DEN/A_DEN/V_DEN: {DEN}, {A_DEN}, {V_DEN}")
 
     orbits_json = data["orbits"]
@@ -745,7 +748,7 @@ def main():
         d_lb = [3 - x for x in x1_u]
 
         a_num = orb["alpha_num"]
-        require(isinstance(a_num, int) and 6 * a_num > A_DEN, f"Orbit {oid} alpha <= 1/6")
+        require(type(a_num) is int and 35 * a_num > 6 * A_DEN, f"Orbit {oid} alpha <= 6/35")
 
         if status == "pdiag":
             cnt_pdiag += 1
@@ -869,13 +872,13 @@ def main():
             N_s_triu = sc["N_int_triu"]
             require(s0 in n2_acc and s0 not in schur_set, f"Orbit {oid} bad schur s6={s0}")
             schur_set.add(s0)
-            require(isinstance(a_s_num, int) and 6 * a_s_num > A_DEN, f"Orbit {oid} schur alpha <= 1/6")
-            require(isinstance(w_req, int) and w_req >= 1, f"Orbit {oid} bad schur w_req")
+            require(type(a_s_num) is int and 35 * a_s_num > 6 * A_DEN, f"Orbit {oid} schur alpha <= 6/35")
+            require(type(w_req) is int and w_req >= 1, f"Orbit {oid} bad schur w_req")
             if w_req >= 2:
                 mx1 = exact_min_x1(syn_h1, s0)
                 tot_coset += 1
                 require(mx1 >= w_req + 3, f"Orbit {oid} schur s6={s0} min_x1={mx1} < {w_req+3}")
-            require(Lam_int * A_DEN < 4 * a_s_num * (w_req * w_req) * DEN, f"Orbit {oid} schur Lam too large")
+            require(type(Lam_int) is int and Lam_int > 0 and Lam_int * A_DEN < 4 * a_s_num * (w_req * w_req) * DEN, f"Orbit {oid} schur Lam too large")
             require(len(w_int) == U and len(N_s_triu) == U * (U + 1) // 2, f"Orbit {oid} schur dims")
             for u in range(U):
                 du = dist[s0 ^ s7b_u[u]]

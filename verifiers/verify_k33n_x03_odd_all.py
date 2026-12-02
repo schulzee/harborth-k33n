@@ -486,7 +486,7 @@ def eval_mask(m, arr):
 
 
 def check_alpha_param(a_num, A_DEN, tag):
-    require(isinstance(a_num, int) and 5 * a_num > A_DEN, f"{tag} alpha={a_num}/{A_DEN} <= 1/5")
+    require(type(a_num) is int and 5 * a_num > A_DEN, f"{tag} alpha={a_num}/{A_DEN} <= 1/5")
 
 
 def main():
@@ -616,6 +616,8 @@ def main():
     DEN = meta["DEN"]
     A_DEN = meta["A_DEN"]
     V_DEN = meta["V_DEN"]
+    require(type(DEN) is int and type(A_DEN) is int and type(V_DEN) is int,
+            f"Non-int denominators: {DEN!r}, {A_DEN!r}, {V_DEN!r}")
     base_den = A_DEN * V_DEN * V_DEN
     require(V_DEN >= 1 and A_DEN >= 1 and DEN % base_den == 0 and DEN % 12 == 0 and DEN > 0,
             f"Bad denominators: {DEN}, {A_DEN}, {V_DEN}")
@@ -745,12 +747,12 @@ def main():
         a_num = orb["alpha_num"]
         c_int = orb["c_int"]
         check_alpha_param(a_num, A_DEN, f"x03odd_orb{oid}")
-        require(isinstance(c_int, int) and c_int >= 0, f"Orbit {oid} bad c_int")
+        require(type(c_int) is int and c_int >= 0, f"Orbit {oid} bad c_int")
 
         v_num = orb["v_num"]
         require(len(v_num) == U, f"Orbit {oid} bad v_num len")
         for u in range(U):
-            require(isinstance(v_num[u], int) and v_num[u] >= V_DEN * d_lb[u],
+            require(type(v_num[u]) is int and v_num[u] >= V_DEN * d_lb[u],
                     f"Orbit {oid} v_num[{u}]={v_num[u]} < {V_DEN * d_lb[u]}")
 
         N_triu = orb["N_base_triu"]
@@ -763,7 +765,7 @@ def main():
             for j in range(i, U):
                 nij = N_triu[pos]
                 pos += 1
-                require(isinstance(nij, int) and nij >= 0, f"Orbit {oid} negative N_base")
+                require(type(nij) is int and nij >= 0, f"Orbit {oid} negative N_base")
                 pij = DEN * (Mu[i][j] - 3) - scale_t * (di + d_lb[j]) - scale_v * v_num[i] * v_num[j] - nij
                 P_int[i][j] = P_int[j][i] = pij
 
@@ -791,11 +793,11 @@ def main():
         cs_wreqs = []
         for ci, entry in enumerate(cs_certs):
             D_z, w_req, nz = entry
-            require(isinstance(D_z, int) and D_z > 0 and isinstance(w_req, int) and w_req >= 2 and len(nz) > 0,
+            require(type(D_z) is int and D_z > 0 and type(w_req) is int and w_req >= 2 and len(nz) > 0,
                     f"Orbit {oid} bad CS {ci}")
             w_int = [0] * U
             for idx, val in nz:
-                require(isinstance(idx, int) and 0 <= idx < U and isinstance(val, int), f"Bad nz in CS {ci}")
+                require(type(idx) is int and 0 <= idx < U and type(val) is int, f"Bad nz in CS {ci}")
                 Prow = P_int[idx]
                 for u in range(U):
                     w_int[u] += val * Prow[u]
@@ -825,18 +827,18 @@ def main():
             require(s0 in n2_acc and s0 not in schur_set, f"Orbit {oid} bad schur s6={s0}")
             schur_set.add(s0)
             check_alpha_param(a_s_num, A_DEN, f"x03odd_orb{oid}_schur_{si}")
-            require(isinstance(w_req, int) and w_req >= 2, f"Orbit {oid} bad schur w_req")
+            require(type(w_req) is int and w_req >= 2, f"Orbit {oid} bad schur w_req")
             if w_req >= 3:
                 mx1 = exact_min_x1(syn_h1, s0)
                 tot_coset += 1
                 require(mx1 >= w_req + 3, f"Orbit {oid} schur s6={s0} min_x1={mx1} < {w_req+3}")
-            require(Lam_int * A_DEN < 4 * a_s_num * (w_req * w_req) * DEN,
-                    f"Orbit {oid} schur Lam too large")
+            require(type(Lam_int) is int and Lam_int > 0 and Lam_int * A_DEN < 4 * a_s_num * (w_req * w_req) * DEN,
+                    f"Orbit {oid} schur Lam bad or too large")
             require(len(w_int) == U and len(N_s_triu) == U * (U + 1) // 2, f"Orbit {oid} schur dims")
             for u in range(U):
                 du = dist[s0 ^ s7b_u[u]]
                 au = 3 - (1 if du < 1 else du)
-                require(isinstance(w_int[u], int) and w_int[u] >= DEN * au, f"Orbit {oid} schur w < DEN*a")
+                require(type(w_int[u]) is int and w_int[u] >= DEN * au, f"Orbit {oid} schur w < DEN*a")
             scale_vs = (DEN // base_den) * a_s_num
             M_big = [[0] * (U + 1) for _ in range(U + 1)]
             pos = 0
@@ -845,7 +847,7 @@ def main():
                 for j in range(i, U):
                     nij = N_s_triu[pos]
                     pos += 1
-                    require(isinstance(nij, int) and nij >= 0, f"Orbit {oid} schur N < 0")
+                    require(type(nij) is int and nij >= 0, f"Orbit {oid} schur N < 0")
                     pij = DEN * (Mu[i][j] - 3) - scale_t * (di + d_lb[j]) - scale_vs * v_num[i] * v_num[j] - nij
                     M_big[i][j] = M_big[j][i] = pij
             for u in range(U):

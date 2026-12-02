@@ -971,6 +971,8 @@ def main():
             require(dist[(s6 ^ s7) ^ base_syn] >= 6, f"Self-distance < 6 on S_{{<=5}} s6={s6}")
     s6_le5_set = set(s6_le5_to_s7.keys())
     require(len(s6_le5_set) == 1238, f"Expected 1,238 distinct s6 in S_{{<=5}}, got {len(s6_le5_set)}")
+    for u, ms in enumerate(mems):
+        require(len({s6_1960[orig] for orig in ms}) == 1, f"Mixed s6 in M1460 dedup class {u}")
 
     # Verify 4-element Stab(pin) equivariance on M1460, v_num, and F_2^{19}!
     s7b_U = [s7_1960[ui[u]] ^ base_syn for u in range(U)]
@@ -1200,10 +1202,12 @@ def main():
     piv_28 = certs["piv_28"]
     require(len(quads) == 28 and len(piv_28) == 28, "Expected 28 quads and 28 pivots")
     piv_set = set(piv_28)
-    require(len(piv_set) == 28 and all(isinstance(p, int) and 0 <= p < U for p in piv_28), "Bad piv_28")
+    require(len(piv_set) == 28 and all(type(p) is int and 0 <= p < U for p in piv_28), "Bad piv_28")
     free_1432 = [i for i in range(U) if i not in piv_set]
     for qi, q in enumerate(quads):
         require(len(q) == 4 and len(set(q)) == 4 and piv_28[qi] in q, f"Bad quad {qi}")
+        require(all(type(u) is int and 0 <= u < U and (u == piv_28[qi] or u not in piv_set) for u in q),
+                f"Quad {qi} violates pivot disjointness K[:, piv_28] == I_28")
 
     # Pre-index T_raw_c sparse lists: for each c, list of (u, col_id, sgn)
     T_raw_entries = []

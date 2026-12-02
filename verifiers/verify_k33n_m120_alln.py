@@ -513,6 +513,7 @@ def reconstruct_P_from_free(n, quads_list, free_idx, triu, label):
             w = free_idx[jj]
             val = triu[pos]
             pos += 1
+            require(type(val) is int, f"{label}: non-int P_ff_triu entry {val!r}")
             Pu[w] = val
             P[w][u] = val
 
@@ -632,6 +633,8 @@ def main():
     v_num = c0["v_num"]
     v_den = c0["v_den"]
     quads = c0["quads"]
+    require(type(DEN0) is int and type(a_num) is int and type(a_den) is int and type(v_den) is int,
+            "Non-int M120 alpha=3/5 constants")
     require(DEN0 == 10000 and a_num == 3 and a_den == 5 and v_den == 20, "Unexpected M120 alpha=3/5 constants")
     require(len(v_num) == U and len(quads) == 4, "Unexpected M120 dimensions")
     # Exact scale check: (DEN0 * a_num) / (a_den * v_den^2) must be an exact integer
@@ -640,7 +643,7 @@ def main():
     c_vv = (DEN0 * a_num) // denom_v
 
     for u in range(U):
-        require(v_num[u] >= v_den * d120[u], f"v_num[{u}] < v_den * d120[{u}]")
+        require(type(v_num[u]) is int and v_num[u] >= v_den * d120[u], f"v_num[{u}] < v_den * d120[{u}]")
     for q in quads:
         require(sum(v_num[u] for u in q) == 0, f"v^T 1_q != 0 for quad {q}")
 
@@ -748,8 +751,9 @@ def main():
         c_int = c["c_int"]
         triu = c["P_ff_triu"]
 
-        require(T == expected_T, f"{tag}: target_T={T} != {expected_T}")
-        require(DEN > 0 and B_num > T * DEN, f"{tag}: strict bound failed (B_num={B_num}, T*DEN={T*DEN})")
+        require(type(T) is int and T == expected_T, f"{tag}: target_T={T} != {expected_T}")
+        require(type(DEN) is int and type(B_num) is int and DEN > 0 and B_num > T * DEN,
+                f"{tag}: strict int bound failed (B_num={B_num!r}, T*DEN={T*DEN!r})")
         if expected_T == 1:
             require(len(pair) == 1 and pair[0] in s2_idx, f"{tag}: invalid Delta=1 pair {pair}")
         else:
@@ -763,8 +767,10 @@ def main():
         k = len(keep)
         n = k + 1
         require(len(w_int) == n and len(c_int) == k, f"{tag}: multiplier vector length mismatch")
+        for a in range(n):
+            require(type(w_int[a]) is int, f"{tag}: non-int w_int[{a}]={w_int[a]!r}")
         for u in range(k):
-            require(c_int[u] >= 0, f"{tag}: negative integer-cut multiplier c_int[{u}]={c_int[u]}")
+            require(type(c_int[u]) is int and c_int[u] >= 0, f"{tag}: bad integer-cut multiplier c_int[{u}]={c_int[u]!r}")
 
         # Verify surv_quads matches surviving quads of M120
         expected_sq = [[1 + keep_pos[u] for u in q] for q in quads if all(u in keep_pos for u in q)]
@@ -822,12 +828,14 @@ def main():
 
     for idx_c, c in enumerate(d1_certs):
         verify_shifted_cert(c, 1, f"Delta1[{idx_c}] {c['pair']}/{c['zero_idx']}")
-    print(f"  Verified all 5/5 Delta=1 orbits (B = 51/50 > 1) in {time.time() - t4:.2f}s.", flush=True)
+    min_B1 = min(Fraction(c["B_num"], c["DEN"]) for c in d1_certs)
+    print(f"  Verified all 5/5 Delta=1 orbits (min B = {min_B1} > 1) in {time.time() - t4:.2f}s.", flush=True)
 
     t4b = time.time()
     for idx_c, c in enumerate(d2_certs):
         verify_shifted_cert(c, 3, f"Delta2[{idx_c}] {c['pair']}/{c['zero_idx']}")
-    print(f"[4/5 PASS] Verified all 34/34 Delta=2 orbits (B = 151/50 > 3) in {time.time() - t4b:.2f}s (total {total_minors} Bareiss minors > 0, global min N_int = {global_min_N}).", flush=True)
+    min_B2 = min(Fraction(c["B_num"], c["DEN"]) for c in d2_certs)
+    print(f"[4/5 PASS] Verified all 34/34 Delta=2 orbits (min B = {min_B2} > 3) in {time.time() - t4b:.2f}s (total {total_minors} Bareiss minors > 0, global min N_int = {global_min_N}).", flush=True)
 
     # =========================================================================
     # STEP 5: Exact Rational Arithmetic Bridge with M1460 (cert_P1 in verify_k33n_x01_alln_allx1.py)

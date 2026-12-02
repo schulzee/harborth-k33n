@@ -797,9 +797,15 @@ def main():
             else:
                 M344[i][j] = 1 if d_ij < 1 else d_ij
 
+    for i in range(344):
+        for j in range(i + 1, 344):
+            require(M344[i][j] == M344[j][i], f"Asymmetric M344 at ({i},{j})")
+
     M268, u_rep268, mems268, cls_of = dedup_rows(M344)
     U = len(u_rep268)
     require(U == 268, f"Expected U=268, got {U}")
+    for u, ms in enumerate(mems268):
+        require(len({syns344[orig][0] for orig in ms}) == 1, f"Mixed s6 in M268 dedup class {u}")
     M152 = [row[:152] for row in M344[:152]]
     M120, _, mems120, _ = dedup_rows(M152)
     require(len(M120) == 120, f"Expected U120=120, got {len(M120)}")
@@ -816,6 +822,8 @@ def main():
         M268, mems268, c268, "M268", return_factor=True
     )
     verify_base_cert(M120, mems120, c120, "M120", return_factor=False)
+    # Exact integer t=0 scalar closures (alpha_120=13/25 at v_0^T y=2, alpha_268=47/100 at v_0^T y>=3)
+    require(13 * 4 > 25 * 2 and 47 * 9 > 100 * 2 and 47 * 16 > 100 * 2, "t=0 scalar closure check failed")
     print(f"[2/6 PASS] Exhaustively enumerated all 344 states (x_1<=4) & certified M268 + M120 (closes t=0) in {time.time()-t2:.2f}s.", flush=True)
 
     # Step 3: Exact F_2 linear algebra on ALL 2^28 valid K_{3,3,1} states + 4-element Stab(pin) equivariance

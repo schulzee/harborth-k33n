@@ -8,14 +8,15 @@ verification bundle (Theorem 1.1 of paper/paper_k33n.tex):
         iocr(K_{3,3,n}) = H(3, 3, n) = 1 + ceil(3 n^2 / 2) for EVERY integer n >= 1.
 
 Usage:
-    python3 -O run_all_k33n.py
+    python3 -B -O -W error run_all_k33n.py
 
 Executes all 11 pure-Python stdlib verifiers in exact logical proof order
-under `sys.executable -O -W error` (zero SAT, zero numpy, no third-party
+under `sys.executable -B -O -W error` (zero SAT, zero numpy, no third-party
 packages or custom compiled extensions, zero assert statements, zero
-temporary files), checks exit code 0 and zero stderr warnings on every
-verifier, verifies certificate SHA-256 digests (and SHA256SUMS if present),
-and prints a complete summary table.
+temporary files), strictly verifies the SHA256SUMS manifest (failing closed if
+missing, empty, duplicated, or incomplete), checks exit code 0, zero stderr
+warnings, and an explicit completion banner on every verifier, and prints a
+complete summary table.
 """
 
 import hashlib
@@ -117,11 +118,25 @@ def format_size(nbytes):
     return f"{nbytes / (1024 * 1024):.2f} MB"
 
 
+EXPECTED_BUNDLE_FILES = frozenset(
+    {
+        "README.md",
+        "run_all_k33n.py",
+        "paper/paper_k33n.tex",
+        "paper/paper_k33n.pdf",
+    }
+    | {script for _, _, script, _ in STEPS}
+    | {cert for _, _, _, cert in STEPS if cert is not None}
+)
+
+
 def verify_sha256sums():
     sums_path = os.path.join(SCRIPT_DIR, "SHA256SUMS")
-    if not os.path.exists(sums_path):
-        return None
-    checked = 0
+    if not os.path.isfile(sums_path):
+        raise RuntimeError(
+            "Missing SHA256SUMS manifest in bundle root (refusing to skip integrity check)"
+        )
+    seen = set()
     with open(sums_path, "r", encoding="utf-8") as f:
         for lineno, raw in enumerate(f, 1):
             line = raw.strip()
@@ -131,44 +146,53 @@ def verify_sha256sums():
             if len(parts) != 2:
                 raise RuntimeError(f"Malformed SHA256SUMS line {lineno}: {line}")
             expected_hex, rel_name = parts[0], parts[1].lstrip("*")
+            if len(expected_hex) != 64 or any(c not in "0123456789abcdefABCDEF" for c in expected_hex):
+                raise RuntimeError(f"Malformed SHA-256 hex digest on line {lineno}: {expected_hex}")
+            if rel_name in seen:
+                raise RuntimeError(f"Duplicate entry in SHA256SUMS: {rel_name}")
+            seen.add(rel_name)
             fpath = os.path.join(SCRIPT_DIR, rel_name)
-            if not os.path.exists(fpath):
+            if not os.path.isfile(fpath):
                 raise RuntimeError(f"Missing file listed in SHA256SUMS: {rel_name}")
             actual_hex = sha256_file(fpath)
-            if actual_hex != expected_hex:
+            if actual_hex.lower() != expected_hex.lower():
                 raise RuntimeError(
                     f"SHA-256 mismatch for {rel_name}: expected {expected_hex}, got {actual_hex}"
                 )
-            checked += 1
-    return checked
+    if not seen:
+        raise RuntimeError("Empty SHA256SUMS manifest (refusing to skip integrity check)")
+    if seen != EXPECTED_BUNDLE_FILES:
+        missing = sorted(EXPECTED_BUNDLE_FILES - seen)
+        extra = sorted(seen - EXPECTED_BUNDLE_FILES)
+        raise RuntimeError(
+            f"SHA256SUMS inventory mismatch: missing={missing}, extra={extra}"
+        )
+    return len(seen)
 
 
 def main():
     t_total = time.time()
     print("=" * 98, flush=True)
     print("MASTER VERIFICATION SUITE: Harborth Conjecture for K_{3,3,n} (Theorem 1.1)", flush=True)
-    print(f"Python: {sys.version.split()[0]} | Flags: -O -W error | Pure stdlib, zero SAT, zero numpy", flush=True)
+    print(f"Python: {sys.version.split()[0]} | Flags: -B -O -W error | Pure stdlib, zero SAT, zero numpy", flush=True)
     print("=" * 98, flush=True)
 
     sums_checked = verify_sha256sums()
-    if sums_checked is not None:
-        print(f"[SHA256SUMS] Verified {sums_checked}/{sums_checked} bundle file digests OK.\n", flush=True)
-    else:
-        print("[SHA256SUMS] Not present yet (skipping manifest pre-check).\n", flush=True)
+    print(f"[SHA256SUMS] Verified exact {sums_checked}/{sums_checked} bundle file digests OK.\n", flush=True)
 
     results = []
     total_cert_bytes = 0
 
     for idx, (label, desc, script, cert) in enumerate(STEPS, 1):
         script_path = os.path.join(SCRIPT_DIR, script)
-        if not os.path.exists(script_path):
+        if not os.path.isfile(script_path):
             raise RuntimeError(f"Missing verifier script: {script}")
 
         cert_bytes = None
         cert_sha = "(built-in)"
         if cert is not None:
             cert_path = os.path.join(SCRIPT_DIR, cert)
-            if not os.path.exists(cert_path):
+            if not os.path.isfile(cert_path):
                 raise RuntimeError(f"Missing certificate file: {cert}")
             cert_bytes = os.path.getsize(cert_path)
             total_cert_bytes += cert_bytes
@@ -177,7 +201,7 @@ def main():
         print(f"[{idx:02d}/{len(STEPS):02d}] Running {script} ({label}: {desc}) ...", flush=True)
         t0 = time.time()
         proc = subprocess.run(
-            [sys.executable, "-O", "-W", "error", script_path],
+            [sys.executable, "-B", "-O", "-W", "error", script_path],
             cwd=SCRIPT_DIR,
             capture_output=True,
             text=True,
@@ -196,6 +220,9 @@ def main():
             if ln.strip():
                 last_line = ln.strip()
                 break
+        if ("Q.E.D.!!" not in last_line) and ("CHECKS PASSED" not in last_line):
+            print(proc.stdout, flush=True)
+            raise RuntimeError(f"Missing expected completion banner in {script}: {last_line!r}")
         print(f"       -> PASS in {dt:.2f}s | {last_line}", flush=True)
         results.append((idx, label, script, cert or "-", format_size(cert_bytes), cert_sha, dt))
 

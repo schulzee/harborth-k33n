@@ -614,8 +614,12 @@ def main():
     DEN = meta["DEN"]
     A_DEN = meta["A_DEN"]
     V_DEN = meta["V_DEN"]
+    require(type(DEN) is int and type(A_DEN) is int and type(V_DEN) is int,
+            f"Non-int DEN/A_DEN/V_DEN: {DEN!r}, {A_DEN!r}, {V_DEN!r}")
+    require(A_DEN >= 1 and V_DEN >= 1 and DEN > 0,
+            f"Non-positive DEN/A_DEN/V_DEN: {DEN}, {A_DEN}, {V_DEN}")
     base_den = A_DEN * V_DEN * V_DEN
-    require(DEN % base_den == 0 and DEN > 0, f"Bad DEN={DEN}")
+    require(DEN % base_den == 0, f"Bad DEN={DEN} not divisible by {base_den}")
 
     orbits_json = data["orbits"]
     require(len(orbits_json) == 19, f"Expected 19 orbits in cert file, got {len(orbits_json)}")
@@ -761,11 +765,11 @@ def main():
 
         # Verify base strictly-SPD certificate (also closes Case t=0 and Subcase 7a!)
         a_num = orb["alpha_num"]
-        require(isinstance(a_num, int) and 5 * a_num > A_DEN, f"Orbit {oid} alpha <= 1/5")
+        require(type(a_num) is int and 5 * a_num > A_DEN, f"Orbit {oid} alpha <= 1/5")
         v_num = orb["v_num"]
         require(len(v_num) == U, f"Orbit {oid} v_num len mismatch")
         for u in range(U):
-            require(isinstance(v_num[u], int) and v_num[u] >= V_DEN * (3 - x1_u[u]),
+            require(type(v_num[u]) is int and v_num[u] >= V_DEN * (3 - x1_u[u]),
                     f"Orbit {oid} v_num[{u}] < V_DEN*(3-x1)")
         N_base_triu = orb["N_base_triu"]
         require(len(N_base_triu) == U * (U + 1) // 2, f"Orbit {oid} N_base_triu len mismatch")
@@ -776,7 +780,7 @@ def main():
             for j in range(i, U):
                 nij = N_base_triu[pos]
                 pos += 1
-                require(isinstance(nij, int) and nij >= 0, f"Orbit {oid} negative N_base")
+                require(type(nij) is int and nij >= 0, f"Orbit {oid} negative N_base")
                 pij = DEN * (Mu[i][j] - 3) - scale_v * v_num[i] * v_num[j] - nij
                 P_int[i][j] = P_int[j][i] = pij
         verify_exact_int_spd(P_int, f"orb{oid}_base")
@@ -878,14 +882,15 @@ def main():
             v_s_num = sc.get("v_num", v_num)
             require(s0 in orb_dict and s0 not in hard_set, f"Orbit {oid} bad schur rep {s0}")
             hard_set.add(s0)
-            require(isinstance(a_s_num, int) and 5 * a_s_num > A_DEN, f"Orbit {oid} schur alpha <= 1/5")
-            require(isinstance(w_req, int) and w_req >= 2, f"Orbit {oid} bad w_req")
+            require(type(a_s_num) is int and 5 * a_s_num > A_DEN, f"Orbit {oid} schur alpha <= 1/5")
+            require(type(w_req) is int and w_req >= 2, f"Orbit {oid} bad w_req")
             if w_req >= 3:
                 mx1 = exact_min_x1(syn_h1, s0)
                 tot_coset_checks += 1
                 require(mx1 >= w_req + 3, f"Orbit {oid} schur s6={s0} min_x1={mx1} < {w_req+3}")
-            # Require rho = (Lam_int / DEN) / w_req^2 < 4 * (a_s_num / A_DEN)
-            require(Lam_int * A_DEN < 4 * a_s_num * (w_req * w_req) * DEN, f"Orbit {oid} schur Lam too large")
+            # Require strict positive integer Lam_int and rho = (Lam_int / DEN) / w_req^2 < 4 * (a_s_num / A_DEN)
+            require(type(Lam_int) is int and Lam_int > 0 and Lam_int * A_DEN < 4 * a_s_num * (w_req * w_req) * DEN,
+                    f"Orbit {oid} schur Lam bad or too large")
             # Verify exact quadratic excess > 0 for Delta >= 3, S_D >= 2
             a1_fr = Fraction(a_s_num, A_DEN)
             rho_fr = Fraction(Lam_int, DEN * w_req * w_req)
@@ -895,11 +900,11 @@ def main():
             require(len(v_s_num) == U and len(w_int) == U and len(N_s_triu) == U * (U + 1) // 2,
                     f"Orbit {oid} schur dims mismatch")
             for u in range(U):
-                require(isinstance(v_s_num[u], int) and v_s_num[u] >= V_DEN * (3 - x1_u[u]),
+                require(type(v_s_num[u]) is int and v_s_num[u] >= V_DEN * (3 - x1_u[u]),
                         f"Orbit {oid} schur v_s_num < lb")
                 d_u = dist[s0 ^ s7b_u[u]]
                 a_u = 3 - (1 if d_u < 1 else d_u)
-                require(isinstance(w_int[u], int) and w_int[u] >= DEN * a_u, f"Orbit {oid} schur w < DEN*a")
+                require(type(w_int[u]) is int and w_int[u] >= DEN * a_u, f"Orbit {oid} schur w < DEN*a")
             scale_vs = (DEN // base_den) * a_s_num
             M_big = [[0] * (U + 1) for _ in range(U + 1)]
             pos = 0
@@ -907,7 +912,7 @@ def main():
                 for j in range(i, U):
                     nij = N_s_triu[pos]
                     pos += 1
-                    require(isinstance(nij, int) and nij >= 0, f"Orbit {oid} schur N < 0")
+                    require(type(nij) is int and nij >= 0, f"Orbit {oid} schur N < 0")
                     pij = DEN * (Mu[i][j] - 3) - scale_vs * v_s_num[i] * v_s_num[j] - nij
                     M_big[i][j] = M_big[j][i] = pij
             for u in range(U):
@@ -927,11 +932,11 @@ def main():
         a0_fr = Fraction(a_num, A_DEN)
         for ci, entry in enumerate(cs_certs):
             D_z, w_req, nz = entry
-            require(isinstance(D_z, int) and D_z > 0 and isinstance(w_req, int) and w_req >= 2 and len(nz) > 0,
+            require(type(D_z) is int and D_z > 0 and type(w_req) is int and w_req >= 2 and len(nz) > 0,
                     f"Orbit {oid} bad CS cert {ci}")
             w_int = [0] * U
             for idx, val in nz:
-                require(isinstance(idx, int) and 0 <= idx < U and isinstance(val, int), f"Bad nz in CS {ci}")
+                require(type(idx) is int and 0 <= idx < U and type(val) is int, f"Bad nz in CS {ci}")
                 Prow = P_int[idx]
                 for u in range(U):
                     w_int[u] += val * Prow[u]

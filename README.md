@@ -24,10 +24,10 @@ Self-contained, exact-integer verification bundle and standalone LaTeX preprint 
 Requirements: **Python 3.10+ standard library only** (zero SAT solvers, zero `numpy`/`scipy`, no third-party packages or custom compiled extensions, zero `assert` statements, zero temporary files).
 
 ```bash
-python3 -O run_all_k33n.py
+python3 -B -O -W error run_all_k33n.py
 ```
 
-This verifies the `SHA256SUMS` manifest (all 25 other files in the bundle) and runs all **11** standalone verifiers in logical proof order under `python3 -O -W error`, checking exit code `0` and zero stderr warnings on every step.
+This strictly verifies the `SHA256SUMS` manifest (failing closed if missing, empty, duplicated, or mismatched against the exact 25-file bundle inventory) and runs all **11** standalone verifiers in logical proof order under `python3 -B -O -W error`, checking exit code `0`, zero stderr warnings, and an explicit completion banner on every step.
 
 ---
 
@@ -75,11 +75,11 @@ All theorem, proposition, and lemma numbers below match [`paper/paper_k33n.tex`]
    - **Raw $\mathbb{F}_2$ parity-check + meet-in-the-middle (`verify_k33n_base_lemmas.py`, Lemma 2.3):** Directly certifies odd parity of $K_{3,3}$ ($X_0 \in \lbrace 1, 3, \dots, 17\rbrace$), base cases $n = 1, 2$, unrestricted-$X_0$ Lemma Q ($x_1(u) + x_1(v) + x_2(u, v) \ge 6$), and $\mathrm{iocr}(K_{6,3}) = 6$ from raw $\mathbb{F}_2$ Tutte–Wu equations without SAT solvers (and without needing the $524{,}288$-entry BFS table).
 2. **Finite-state copositivity (`verify_k33n_m56.py` and `verify_k33n_m120_alln.py`):** Rebuild the raw $K_{3,3,1}$ (`45 + 9 = 54`) and $K_{3,3,2}$ (`84 + 36 = 120`) parity-check systems and the exact $524{,}288$-syndrome BFS distance table for their finite state sets ($x_1 \le 3$ and $x_1 \le 4$), certifying exact `Fraction` $LDL^T$ (`M56`) and exact integer Bareiss Sylvester's criterion (`M120`).
 3. **Unrestricted-$x_1$ syndrome-reduction closure across all $2^{17} = 131{,}072$ odd-parity core patterns (all 8 main verifiers):** Each of the eight unrestricted-$x_1$ verifiers rebuilds $G$ and $H$ from raw graph definitions, certifies $G H^T = 0 \pmod 2$ and full rank, certifies all 17 zero-on-$X_2$ compatibility checks vanish identically, certifies the $512$-to-$1$ rank-$19$ syndrome map $s_6 : K_{\mathrm{star}} \to \mathbb{F}_2^{19}$ on the $28$-dimensional homogeneous star kernel $K_{\mathrm{star}} = \ker(H_{1,\mathrm{star}})$ with $\ker(s_6) \subseteq \ker(s_7)$, and builds the exact $524{,}288$-syndrome BFS distance table from scratch.
-4. **Zero floating-point proof trust:** Positive definiteness is certified exclusively in arbitrary-precision Python integers (exact-integer Congruence-SDD $G = W M W^T$ strictly diagonally dominant, exact Bareiss Sylvester's criterion) or exact `fractions.Fraction` $LDL^T$ arithmetic. No script contains `assert` statements or writes temporary files.
+4. **Zero floating-point proof trust:** Certificate scalars are strictly type-checked as exact Python `int` (rejecting `float` and `bool`), and positive definiteness is certified exclusively in arbitrary-precision Python integers (exact-integer Congruence-SDD $G = W M W^T$ strictly diagonally dominant, exact Bareiss Sylvester's criterion) or exact `fractions.Fraction` $LDL^T$ arithmetic. No script contains `assert` statements or writes temporary files.
 5. **Redundant cross-check at even $X_0 = 1$:** Even $n = 2r \ge 4$ at $X_0 = 1$ is closed independently both by `verify_k33n_x01_even_all.py` + `verify_k33n_m56.py` (Proposition 4.2 + Lemma 4.1) and by `verify_k33n_x01_alln_allx1.py` + `verify_k33n_m120_alln.py` (Theorem 3.2 + Theorem 3.1).
 
 ---
 
 ## AI-Assisted Research & Refereeing Disclosure
 
-This proof architecture, manuscript, and standalone exact-integer verification suite were developed with substantial assistance from automated AI mathematical reasoning systems. Every computational step is self-contained and directly auditable by executing `python3 -O run_all_k33n.py` inside this directory. **Neither the manuscript nor the verification bundle has yet been refereed by a human mathematician.** Independent human inspection of both the paper and the standalone verification suite is strongly encouraged.
+This proof architecture, manuscript, and standalone exact-integer verification suite were developed with substantial assistance from automated AI mathematical reasoning systems. Every computational step is self-contained and directly auditable by executing `python3 -B -O -W error run_all_k33n.py` inside this directory. **Neither the manuscript nor the verification bundle has yet been refereed by a human mathematician.** Independent human inspection of both the paper and the standalone verification suite is strongly encouraged.
